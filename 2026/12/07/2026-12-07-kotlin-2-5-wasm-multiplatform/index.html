@@ -1,0 +1,451 @@
+<!DOCTYPE html><html lang="zh-CN" style="--brand-color:#5568f6;--brand-color-dark:#8c9aff;" data-chrome-inverse="" data-motion="on" data-glass="on" data-effects="on" data-theme-transition="on"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#252a40" data-inverse="#252a40" data-light="#f6f8fc" data-dark="#111827"><meta name="description" content="Kotlin 2.5.0 将 Kotlin/Wasm 推向 Stable，同时带来 Swift export Beta、KMP 新发布格式与浏览器构建变化。本文从成熟度边界、架构、构建和迁移成本分析生产落地策略。"><title>Kotlin 2.5.0 深度解析：Kotlin/Wasm 稳定之后，跨平台工程该怎么选 · 心灵涂鸦</title><link rel="canonical" href="https://blog.liumingzhi.cn/2026/12/07/2026-12-07-kotlin-2-5-wasm-multiplatform/"><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin="anonymous"><meta property="og:title" content="Kotlin 2.5.0 深度解析：Kotlin/Wasm 稳定之后，跨平台工程该怎么选"><meta property="og:description" content="Kotlin 2.5.0 将 Kotlin/Wasm 推向 Stable，同时带来 Swift export Beta、KMP 新发布格式与浏览器构建变化。本文从成熟度边界、架构、构建和迁移成本分析生产落地策略。"><meta property="og:site_name" content="心灵涂鸦"><meta property="og:type" content="article"><meta property="og:url" content="https://blog.liumingzhi.cn/2026/12/07/2026-12-07-kotlin-2-5-wasm-multiplatform/"><meta property="og:image" content="https://blog.liumingzhi.cn/images/kotlin-2-5-wasm/kotlin-2-5-wasm-cover.svg"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Kotlin 2.5.0 深度解析：Kotlin/Wasm 稳定之后，跨平台工程该怎么选"><meta name="twitter:description" content="Kotlin 2.5.0 将 Kotlin/Wasm 推向 Stable，同时带来 Swift export Beta、KMP 新发布格式与浏览器构建变化。本文从成熟度边界、架构、构建和迁移成本分析生产落地策略。"><meta name="twitter:image" content="https://blog.liumingzhi.cn/images/kotlin-2-5-wasm/kotlin-2-5-wasm-cover.svg"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://blog.liumingzhi.cn/#website","url":"https://blog.liumingzhi.cn/","name":"心灵涂鸦","inLanguage":"zh-CN"},{"@type":"BlogPosting","@id":"https://blog.liumingzhi.cn/2026/12/07/2026-12-07-kotlin-2-5-wasm-multiplatform/#article","headline":"Kotlin 2.5.0 深度解析：Kotlin/Wasm 稳定之后，跨平台工程该怎么选","description":"Kotlin 2.5.0 将 Kotlin/Wasm 推向 Stable，同时带来 Swift export Beta、KMP 新发布格式与浏览器构建变化。本文从成熟度边界、架构、构建和迁移成本分析生产落地策略。","url":"https://blog.liumingzhi.cn/2026/12/07/2026-12-07-kotlin-2-5-wasm-multiplatform/","mainEntityOfPage":{"@type":"WebPage","@id":"https://blog.liumingzhi.cn/2026/12/07/2026-12-07-kotlin-2-5-wasm-multiplatform/"},"author":{"@type":"Person","name":"曦臣"},"datePublished":"2026-12-07T01:00:00.000Z","dateModified":"2026-12-07T01:00:00.000Z","inLanguage":"zh-CN","image":["https://blog.liumingzhi.cn/images/kotlin-2-5-wasm/kotlin-2-5-wasm-cover.svg"]},{"@type":"BreadcrumbList","@id":"https://blog.liumingzhi.cn/2026/12/07/2026-12-07-kotlin-2-5-wasm-multiplatform/#breadcrumb","itemListElement":[{"@type":"ListItem","position":1,"name":"首页","item":"https://blog.liumingzhi.cn/"},{"@type":"ListItem","position":2,"name":"文章","item":"https://blog.liumingzhi.cn/archives/"},{"@type":"ListItem","position":3,"name":"Kotlin 2.5.0 深度解析：Kotlin/Wasm 稳定之后，跨平台工程该怎么选","item":"https://blog.liumingzhi.cn/2026/12/07/2026-12-07-kotlin-2-5-wasm-multiplatform/"}]}]}</script><meta property="article:published_time" content="2026-12-07T01:00:00.000Z"><meta property="article:modified_time" content="2026-12-07T01:00:00.000Z"><link rel="icon" href="/icons/brand/favicon.ico?v=6fa12bb"><script src="/js/theme-init.2f005aa92c7f.js?v=1.1.4" data-diagnostics-src="/js/diagnostics.aacc98542d02.js"></script><link rel="stylesheet" href="/css/style.26ec7aa19a15.css?v=1.1.4"><link rel="stylesheet" href="/css/media.650b02a77811.css?v=1.1.4"><link rel="stylesheet" href="/css/search.66475e5549e2.css?v=1.1.4" media="print" data-deferred-style><link rel="stylesheet" href="/css/effects.a3181cf4c7a1.css?v=1.1.4"><link rel="stylesheet" href="/css/motion.f3a8de0c4885.css?v=1.1.4" media="print" data-deferred-style><link rel="stylesheet" href="/css/reading.94cfa27f3a18.css?v=1.1.4"><link rel="stylesheet" href="/css/code.ecbe43dcf8d2.css?v=1.1.4"><link id="article-print-style" rel="stylesheet" href="/css/print.856b2cd39783.css?v=1.1.4" media="print"><!-- hexo injector head_end start --><link rel="stylesheet" href="/assets/hexo-reader/reader.css" data-hexo-reader-css><!-- hexo injector head_end end --><meta name="generator" content="Hexo 8.1.2"><style>mjx-container[jax="SVG"] {
+  direction: ltr;
+}
+
+mjx-container[jax="SVG"] > svg {
+  overflow: visible;
+}
+
+mjx-container[jax="SVG"][display="true"] {
+  display: block;
+  text-align: center;
+  margin: 1em 0;
+}
+
+mjx-container[jax="SVG"][justify="left"] {
+  text-align: left;
+}
+
+mjx-container[jax="SVG"][justify="right"] {
+  text-align: right;
+}
+
+g[data-mml-node="merror"] > g {
+  fill: red;
+  stroke: red;
+}
+
+g[data-mml-node="merror"] > rect[data-background] {
+  fill: yellow;
+  stroke: none;
+}
+
+g[data-mml-node="mtable"] > line[data-line] {
+  stroke-width: 70px;
+  fill: none;
+}
+
+g[data-mml-node="mtable"] > rect[data-frame] {
+  stroke-width: 70px;
+  fill: none;
+}
+
+g[data-mml-node="mtable"] > .mjx-dashed {
+  stroke-dasharray: 140;
+}
+
+g[data-mml-node="mtable"] > .mjx-dotted {
+  stroke-linecap: round;
+  stroke-dasharray: 0,140;
+}
+
+g[data-mml-node="mtable"] > svg {
+  overflow: visible;
+}
+
+[jax="SVG"] mjx-tool {
+  display: inline-block;
+  position: relative;
+  width: 0;
+  height: 0;
+}
+
+[jax="SVG"] mjx-tool > mjx-tip {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+mjx-tool > mjx-tip {
+  display: inline-block;
+  padding: .2em;
+  border: 1px solid #888;
+  font-size: 70%;
+  background-color: #F8F8F8;
+  color: black;
+  box-shadow: 2px 2px 5px #AAAAAA;
+}
+
+g[data-mml-node="maction"][data-toggle] {
+  cursor: pointer;
+}
+
+mjx-status {
+  display: block;
+  position: fixed;
+  left: 1em;
+  bottom: 1em;
+  min-width: 25%;
+  padding: .2em .4em;
+  border: 1px solid #888;
+  font-size: 90%;
+  background-color: #F8F8F8;
+  color: black;
+}
+
+foreignObject[data-mjx-xml] {
+  font-family: initial;
+  line-height: normal;
+  overflow: visible;
+}
+
+.MathJax path {
+  stroke-width: 3;
+}
+
+mjx-container[display="true"] {
+  overflow: auto hidden;
+}
+
+mjx-container[display="true"] + br {
+  display: none;
+}
+</style></head><body class="is-reading" data-page-loading="正在打开页面…"><div class="morii-atmosphere" aria-hidden="true" data-aurora="on"><canvas id="morii-particles" data-density="48"></canvas></div><a class="skip-link" href="#main">跳转到正文</a><section class="print-toolbar" id="article-print-toolbar" hidden aria-label="打印预览操作"><div><strong>打印预览</strong><p id="print-status" role="status">代码与折叠内容已展开。在打印窗口中可选择“另存为 PDF”。</p></div><div class="print-toolbar__actions"><button class="reading-preference-button" id="print-article" type="button">打印 / 保存 PDF</button><button class="reading-preference-button" id="exit-print-preview" type="button">返回阅读</button></div></section><div class="site-shell"><header class="site-header" data-header-top><div class="site-header__inner"><a class="brand" href="/" aria-label="返回首页"><span class="brand__mark brand__mark--image" aria-hidden="true"><img src="/icons/brand/logo.png?v=20261027-heart" alt="" width="38" height="38"></span><span class="brand__copy"><strong class="brand__text">心灵涂鸦</strong><small class="brand__tagline">记录技术，也记录生活。</small></span></a><nav class="site-nav" id="site-nav" aria-label="主导航"><a href="/">首页</a><a class="site-nav__item--active" href="/archives/" aria-current="page">文章</a><a href="/categories/">分类</a><a href="/essay/">即刻</a><a href="/album/">相册</a><a href="/link/">友链</a><a href="/about/">关于</a></nav><div class="header-actions"><button class="icon-button" id="navigation-open" type="button" aria-label="全站快捷导航" title="全站快捷导航（?）" aria-haspopup="dialog" aria-controls="navigation-dialog" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect></svg></button><button class="icon-button header-search" id="search-open" type="button" aria-label="搜索文章" title="搜索文章（⌘/Ctrl + K）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.5 4.5"></path></svg><span class="header-search__label">搜索</span></button><button class="icon-button" id="theme-toggle" type="button" aria-label="切换深色模式" title="切换深色模式"><svg class="theme-icon--moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M20.4 15.6A8.5 8.5 0 0 1 8.4 3.6 8.5 8.5 0 1 0 20.4 15.6Z"></path></svg><svg class="theme-icon--sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg></button><button class="icon-button mobile-only" id="menu-toggle" type="button" aria-label="打开菜单" aria-controls="site-nav" aria-expanded="false"><svg class="menu-icon--open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg><svg class="menu-icon--close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"></path></svg></button></div></div><div class="reading-progress" role="progressbar" aria-label="阅读进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="reading-progress__bar"></div></div></header><main id="main"><header class="article-header post-hero has-cover" data-header-backdrop="inverse" data-cover-frame=""><img class="article-cover" src="/images/kotlin-2-5-wasm/kotlin-2-5-wasm-cover.svg" width="1200" height="675" alt="" aria-hidden="true" fetchpriority="high" decoding="async"><div class="post-hero-inner"><nav class="article-breadcrumb" aria-label="面包屑导航"><a href="/">首页</a><span aria-hidden="true">/</span><a href="/archives/">文章</a><span aria-hidden="true">/</span><span aria-current="page">Kotlin 2.5.0 深度解析：Kotlin/Wasm 稳定之后，跨平台工程该怎么选</span></nav><div class="article-kicker"><a class="article-type" href="/archives/">文章</a><a href="/categories/%E5%AE%A2%E6%88%B7%E7%AB%AF%E5%BC%80%E5%8F%91/">客户端开发</a><a href="/categories/%E5%AE%A2%E6%88%B7%E7%AB%AF%E5%BC%80%E5%8F%91/Kotlin/">Kotlin</a><a class="article-hero-tag" href="/tags/Kotlin/"># Kotlin</a><a class="article-hero-tag" href="/tags/Kotlin-2-5-0/"># Kotlin 2.5.0</a><a class="article-hero-tag" href="/tags/Kotlin-Multiplatform/"># Kotlin Multiplatform</a></div><h1>Kotlin 2.5.0 深度解析：Kotlin/Wasm 稳定之后，跨平台工程该怎么选</h1><p class="article-description">Kotlin 2.5.0 将 Kotlin/Wasm 推向 Stable，同时带来 Swift export Beta、KMP 新发布格式与浏览器构建变化。本文从成熟度边界、架构、构建和迁移成本分析生产落地策略。</p><div class="article-meta"><div class="article-meta__group"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="4" y="6" width="16" height="14" rx="3"></rect><path d="M8 4v4m8-4v4M4 11h16"></path></svg><div class="article-meta__items"><span>发布于 <time datetime="2026-12-07T01:00:00.000Z">2026-12-07</time></span><span>更新于 <time datetime="2026-12-07T01:00:00.000Z">2026-12-07</time></span></div></div><div class="article-meta__group"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-2.5-1.7-5.7-2-9-1v14c3-1 6.5-.7 9 1 2.5-1.7 6-2 9-1V5c-3-.9-6.5-.7-9 1zM12 6v14"></path></svg><div class="article-meta__items"><span>约 13 分钟阅读</span></div></div></div></div></header><div class="wrap reading-layout"><article class="article-card"><div class="article-toolbar"><div class="article-save-tools"><button class="reading-preference-button" type="button" data-save-post="/2026/12/07/2026-12-07-kotlin-2-5-wasm-multiplatform/" aria-pressed="false" hidden>加入稍后阅读 ☆</button><a class="text-link" href="/reading-list/">查看清单 →</a></div><p id="reading-list-message" role="status" aria-live="polite"></p><details class="reading-settings" hidden><summary>阅读设置</summary><div class="reading-settings__panel"><div class="reading-settings__row"><span>正文字号</span><div class="reading-font-controls" role="group" aria-label="正文字号"><button class="reading-preference-button" id="reading-font-smaller" type="button" aria-label="缩小正文字号">A−</button><output id="reading-font-value" aria-live="polite">17 px</output><button class="reading-preference-button" id="reading-font-larger" type="button" aria-label="放大正文字号">A＋</button></div></div><div class="reading-settings__row"><button class="reading-preference-button" id="reading-focus-toggle" type="button" aria-pressed="false">专注阅读</button><button class="reading-preference-button" id="reading-settings-reset" type="button">恢复默认</button></div><p id="reading-settings-status" role="status" aria-live="polite">设置仅保存在当前浏览器。</p><button class="reading-preference-button" type="button" data-preview-print hidden>打印 / 导出 PDF</button></div></details></div><div class="reading-resume" id="reading-resume" data-updated="2026-12-07T01:00:00.000Z" hidden><div class="reading-resume__copy"><strong>继续上次阅读</strong><p id="reading-resume-description"></p></div><div class="reading-resume__actions"><button class="reading-preference-button" id="reading-resume-continue" type="button">继续阅读 →</button><button class="reading-preference-button" id="reading-resume-clear" type="button">清除本篇记录</button></div></div><aside class="outdated-notice" data-updated="2026-12-07T01:00:00.000Z" data-days-limit="365" hidden aria-label="文章时效提醒"><span class="outdated-notice__icon" aria-hidden="true">◷</span><div><strong>阅读提示</strong><p>距离上次更新已过去 <span data-outdated-days>3</span> 天，文中的版本、链接与操作方式可能已变化，请结合当前环境核对。</p></div></aside><details class="mobile-toc"><summary>本文目录</summary><div class="toc-filter" data-toc-filter hidden><label><span class="sr-only">筛选章节</span><input type="search" data-toc-query placeholder="筛选章节" autocomplete="off"></label><p class="toc-filter__status" role="status" hidden>没有匹配的章节</p></div><div class="toc-content"><a href="#先说结论：稳定的是-Kotlin-Wasm-核心目标，不是整个-WebAssembly-生态">先说结论：稳定的是 Kotlin/Wasm 核心目标，不是整个 WebAssembly 生态</a><a href="#1-Kotlin-2-5-0-的跨平台版图">1. Kotlin 2.5.0 的跨平台版图</a><a class="toc-sub" href="#1-1-Wasm-稳定究竟稳定了什么？">1.1 Wasm 稳定究竟稳定了什么？</a><a class="toc-sub" href="#1-2-浏览器兼容性不是“支持-Wasm-就够了”">1.2 浏览器兼容性不是“支持 Wasm 就够了”</a><a href="#2-从代码到运行时：wasmJs-与-wasmWasi-如何选择">2. 从代码到运行时：wasmJs 与 wasmWasi 如何选择</a><a class="toc-sub" href="#2-1-两种-Target-的选型表">2.1 两种 Target 的选型表</a><a href="#3-KMP-的另一个重要变化：Swift-export-进入-Beta">3. KMP 的另一个重要变化：Swift export 进入 Beta</a><a class="toc-sub" href="#3-1-Beta-不等于可以直接替换现有-iOS-集成">3.1 Beta 不等于可以直接替换现有 iOS 集成</a><a href="#4-KMP-发布格式变化：-kar-解决的是“发布规模”，不是运行性能">4. KMP 发布格式变化：.kar 解决的是“发布规模”，不是运行性能</a><a href="#5-测试和-CI：把“能编译”升级为“目标环境可运行”">5. 测试和 CI：把“能编译”升级为“目标环境可运行”</a><a href="#6-升级前必须检查的版本兼容矩阵">6. 升级前必须检查的版本兼容矩阵</a><a href="#7-给-Android-SwiftUI-团队的实际建议">7. 给 Android + SwiftUI 团队的实际建议</a><a href="#8-总结：按成熟度采用，而不是按版本号采用">8. 总结：按成熟度采用，而不是按版本号采用</a><a href="#参考资料">参考资料</a></div><button class="button service-button" type="button" data-share-section aria-haspopup="dialog" aria-controls="article-share-dialog" hidden>分享当前章节</button></details><div class="article-body" data-code-style="classic" data-code-theme="dark" data-code-word-wrap="false" data-code-collapse="true" data-code-lines="18"><blockquote>
+<p><strong>版本基线：Kotlin 2.5.0，发布于 2026 年 12 月 2 日。</strong> 本文以官方 2.5.0 发布说明和当前兼容性文档为准。Stable、Beta、Experimental 会分别标注；不要把“同属一个版本”理解成“成熟度相同”。</p>
+</blockquote>
+<h2 id="先说结论：稳定的是-Kotlin-Wasm-核心目标，不是整个-WebAssembly-生态"><a href="#先说结论：稳定的是-Kotlin-Wasm-核心目标，不是整个-WebAssembly-生态" class="headerlink" title="先说结论：稳定的是 Kotlin&#x2F;Wasm 核心目标，不是整个 WebAssembly 生态"></a>先说结论：稳定的是 Kotlin&#x2F;Wasm 核心目标，不是整个 WebAssembly 生态</h2><p>Kotlin 2.5.0 最值得关注的变化，不是某一个语法糖，而是 Kotlin 跨平台能力的边界正在变得更清晰：</p>
+<ul>
+<li><strong>Kotlin&#x2F;Wasm：Stable。</strong> 从 2.5.0 起，Kotlin&#x2F;Wasm 目标进入稳定状态，核心 API 遵循 Kotlin 兼容性规则。</li>
+<li><strong>Swift export：Beta。</strong> Kotlin&#x2F;Native 可以生成更接近 Swift 原生体验的 API，但仍处于 Beta，且存在明确的集成和部署限制。</li>
+<li><strong>KMP 新发布格式：Experimental。</strong> 平台产物可打包为 <code>.kar</code>，消费端已支持，但发布端仍需显式启用实验能力。</li>
+<li><strong>Kotlin&#x2F;Wasm 的 JavaScript interop：仍在演进。</strong> Kotlin&#x2F;Wasm 稳定不等于 JS 互操作、WebAssembly Component Model 或 <code>@WasmImport</code> &#x2F; <code>@WasmExport</code> 已稳定。</li>
+</ul>
+<p>这几个状态必须分开理解。对工程团队来说，真正的问题不是“现在能不能用 Kotlin 写 Web”，而是：<strong>哪些边界已经适合承诺长期兼容，哪些边界仍然应该被隔离在适配层后面？</strong></p>
+<h2 id="1-Kotlin-2-5-0-的跨平台版图"><a href="#1-Kotlin-2-5-0-的跨平台版图" class="headerlink" title="1. Kotlin 2.5.0 的跨平台版图"></a>1. Kotlin 2.5.0 的跨平台版图</h2><p>Kotlin&#x2F;Wasm 面向两类运行环境：</p>
+<ul>
+<li><code>wasmJs</code>：浏览器和 Node.js，适合 Web 应用，也可与 Compose Multiplatform 结合。</li>
+<li><code>wasmWasi</code>：支持 WASI 的独立 WebAssembly Runtime，适合不依赖浏览器 DOM 的命令行、服务端或组件场景。</li>
+</ul>
+<p>它们不是同一个目标的两个名字。运行时 API、工具链成熟度和测试覆盖都存在差异。官方文档明确指出，<code>wasmJs</code> 的 QA 和 IDE 支持更广；<code>wasmWasi</code> 的工具链与 IDE 覆盖相对有限。</p>
+<pre class="morii-diagram-source">flowchart TB
+    A[&quot;Kotlin commonMain&quot;] --&gt; B[&quot;Kotlin Multiplatform&quot;]
+    B --&gt; C[&quot;Android &#x2F; JVM&quot;]
+    B --&gt; D[&quot;iOS &#x2F; Kotlin Native&quot;]
+    B --&gt; E[&quot;Kotlin&#x2F;Wasm&quot;]
+    E --&gt; F[&quot;wasmJs&quot;]
+    E --&gt; G[&quot;wasmWasi&quot;]
+    F --&gt; H[&quot;Browser &#x2F; Node.js&quot;]
+    G --&gt; I[&quot;WASI Runtime&quot;]
+    D --&gt; J[&quot;Objective-C Framework &#x2F; Swift Export Beta&quot;]</pre>
+
+<p><strong>图 1：Kotlin 多目标结构示意。</strong> <code>commonMain</code> 可以承载真正跨平台的领域逻辑，但不是所有平台 API 都能直接放进公共代码。目标平台不同，依赖可用性、运行时能力和测试策略也不同。</p>
+<h3 id="1-1-Wasm-稳定究竟稳定了什么？"><a href="#1-1-Wasm-稳定究竟稳定了什么？" class="headerlink" title="1.1 Wasm 稳定究竟稳定了什么？"></a>1.1 Wasm 稳定究竟稳定了什么？</h3><p>官方说明给出的边界很具体：</p>
+<ol>
+<li>Kotlin&#x2F;Wasm 的稳定 API 开始遵循 Kotlin 兼容性规则。</li>
+<li>相较 Beta，稳定版本缩小了生成二进制体积，并改善不同 Kotlin Target 之间的语义一致性。</li>
+<li>如果未来必须引入破坏性变化，官方承诺提供平滑迁移路径。</li>
+</ol>
+<p>但以下能力并未随 Kotlin&#x2F;Wasm 一起稳定：</p>
+<ul>
+<li>Kotlin&#x2F;Wasm 与 JavaScript 的互操作 API；</li>
+<li>WebAssembly Component Model 支持；</li>
+<li>面向通用 Wasm 互操作的 <code>@WasmImport</code> 和 <code>@WasmExport</code>。</li>
+</ul>
+<p>因此，不建议把 JS interop 当作底层业务模块的核心公共 API。更稳妥的做法是把浏览器对象、第三方 JS SDK、DOM 操作放在 <code>wasmJsMain</code> 的 adapter 中，让领域层尽量只依赖 Kotlin 自身类型。</p>
+<h3 id="1-2-浏览器兼容性不是“支持-Wasm-就够了”"><a href="#1-2-浏览器兼容性不是“支持-Wasm-就够了”" class="headerlink" title="1.2 浏览器兼容性不是“支持 Wasm 就够了”"></a>1.2 浏览器兼容性不是“支持 Wasm 就够了”</h3><p>Kotlin&#x2F;Wasm 使用 WebAssembly GC（WasmGC）和异常处理等能力。官方 FAQ 给出的最低浏览器版本为：</p>
+<table>
+<thead>
+<tr>
+<th>浏览器</th>
+<th align="right">最低版本</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Chrome &#x2F; Chromium-based</td>
+<td align="right">119</td>
+</tr>
+<tr>
+<td>Firefox</td>
+<td align="right">120</td>
+</tr>
+<tr>
+<td>Safari</td>
+<td align="right">18.2</td>
+</tr>
+</tbody></table>
+<p>这些是“无需额外浏览器配置即可运行”的最低版本，不代表它们是性能最佳版本。生产项目仍应针对目标用户的真实浏览器分布做验证，尤其要覆盖企业内嵌 WebView、旧版 iPad 和受管控终端。</p>
+<p><strong>工程建议：</strong> 如果产品需要兼容大量旧浏览器，先把 Kotlin&#x2F;Wasm 当作渐进式增强或独立页面，而不是直接替换全部 Web 前端。可以保留 HTML&#x2F;JavaScript 的基础入口，在能力检测通过后再加载 Wasm 产物。</p>
+<h2 id="2-从代码到运行时：wasmJs-与-wasmWasi-如何选择"><a href="#2-从代码到运行时：wasmJs-与-wasmWasi-如何选择" class="headerlink" title="2. 从代码到运行时：wasmJs 与 wasmWasi 如何选择"></a>2. 从代码到运行时：wasmJs 与 wasmWasi 如何选择</h2><p><code>wasmJs</code> 不是“把 Kotlin 编译成一个 .wasm 文件就结束”。浏览器端通常还涉及 JavaScript 模块、资源文件、依赖包和加载入口。Kotlin 2.5.0 新增了不依赖 Webpack 的浏览器构建模式，但 Webpack 仍然是默认配置。</p>
+<p>一个最小的 KMP Web Target 可以这样开始：</p>
+<figure class="highlight kotlin"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line">plugins &#123;</span><br><span class="line">    kotlin(<span class="string">&quot;multiplatform&quot;</span>) version <span class="string">&quot;2.5.0&quot;</span></span><br><span class="line">&#125;</span><br><span class="line"></span><br><span class="line">kotlin &#123;</span><br><span class="line">    wasmJs &#123;</span><br><span class="line">        browser()</span><br><span class="line">        binaries.executable()</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>如果应用不需要 Webpack 的打包能力，2.5.0 提供了基于 ES Modules 和 Import Maps 的替代模式：</p>
+<figure class="highlight kotlin"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> org.jetbrains.kotlin.gradle.ExperimentalWasmDsl</span><br><span class="line"><span class="keyword">import</span> org.jetbrains.kotlin.gradle.dsl.KotlinBrowserBundler</span><br><span class="line"></span><br><span class="line">kotlin &#123;</span><br><span class="line">    <span class="meta">@OptIn(ExperimentalWasmDsl::class)</span></span><br><span class="line">    wasmJs &#123;</span><br><span class="line">        browser(bundler = KotlinBrowserBundler.NONE)</span><br><span class="line">        binaries.executable()</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>这里要注意两个事实：</p>
+<ul>
+<li>这是一个需要 <code>ExperimentalWasmDsl</code> opt-in 的配置入口，采用前要锁定 Kotlin Gradle Plugin 版本并在 CI 中验证。</li>
+<li>不使用 Webpack 并不意味着“没有构建产物组织问题”。Gradle 会把编译文件和 npm 依赖复制到专用目录并生成 import map；部署端仍要正确托管这些静态资源，不能只上传单个 Wasm 文件。</li>
+</ul>
+<h3 id="2-1-两种-Target-的选型表"><a href="#2-1-两种-Target-的选型表" class="headerlink" title="2.1 两种 Target 的选型表"></a>2.1 两种 Target 的选型表</h3><table>
+<thead>
+<tr>
+<th>维度</th>
+<th><code>wasmJs</code></th>
+<th><code>wasmWasi</code></th>
+</tr>
+</thead>
+<tbody><tr>
+<td>主要环境</td>
+<td>浏览器、Node.js</td>
+<td>Wasmtime、WasmEdge 等 WASI Runtime</td>
+</tr>
+<tr>
+<td>DOM &#x2F; Browser API</td>
+<td>可通过浏览器声明与 JS interop 访问</td>
+<td>不适用</td>
+</tr>
+<tr>
+<td>QA 与 IDE</td>
+<td>覆盖更广，支持 IDE 调试</td>
+<td>当前覆盖较窄</td>
+</tr>
+<tr>
+<td>典型用途</td>
+<td>Web UI、浏览器工具、共享 UI</td>
+<td>CLI、服务端任务、可移植组件</td>
+</tr>
+<tr>
+<td>关键限制</td>
+<td>浏览器版本、JS interop 演进</td>
+<td>WASI API 与工具链支持差异</td>
+</tr>
+</tbody></table>
+<pre class="morii-diagram-source">flowchart TD
+    A[&quot;需要运行 Kotlin&#x2F;Wasm？&quot;] --&gt; B&#123;&quot;是否依赖 DOM &#x2F; 浏览器 API？&quot;&#125;
+    B --&gt;|是| C[&quot;选择 wasmJs&quot;]
+    B --&gt;|否| D&#123;&quot;是否需要浏览器或 Node.js 生态？&quot;&#125;
+    D --&gt;|是| C
+    D --&gt;|否| E[&quot;评估 wasmWasi&quot;]
+    C --&gt; F[&quot;验证 WasmGC &#x2F; 异常处理 &#x2F; 浏览器版本&quot;]
+    E --&gt; G[&quot;验证 WASI API、Runtime 与依赖支持&quot;]
+    F --&gt; H[&quot;构建、测试、部署&quot;]
+    G --&gt; H</pre>
+
+<p><strong>图 2：Wasm Target 选择流程。</strong> 优先根据运行环境和 API 依赖做判断，不要只根据“Wasm 更快”来选。官方也建议库作者先添加工具链更成熟的 <code>wasmJs</code>，再按依赖情况扩展 <code>wasmWasi</code>。</p>
+<h2 id="3-KMP-的另一个重要变化：Swift-export-进入-Beta"><a href="#3-KMP-的另一个重要变化：Swift-export-进入-Beta" class="headerlink" title="3. KMP 的另一个重要变化：Swift export 进入 Beta"></a>3. KMP 的另一个重要变化：Swift export 进入 Beta</h2><p>对 Android + iOS 团队而言，Swift export 可能比 Kotlin&#x2F;Wasm 更直接。</p>
+<p>传统 Kotlin&#x2F;Native 与 Swift 的集成通常通过生成 Objective-C Framework，再由 Swift 调用。Swift export 的目标是直接生成 Swift API，减少 Objective-C 中间层带来的命名和类型表达限制。</p>
+<p>Kotlin 2.5.0 将 Swift export 提升到 Beta，并引入更统一的 Gradle DSL：</p>
+<figure class="highlight kotlin"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line">kotlin &#123;</span><br><span class="line">    iosArm64()</span><br><span class="line">    iosSimulatorArm64()</span><br><span class="line"></span><br><span class="line">    export &#123;</span><br><span class="line">        swift &#123;</span><br><span class="line">            moduleName = <span class="string">&quot;Shared&quot;</span></span><br><span class="line">            rootPackage = <span class="string">&quot;com.example.shared&quot;</span></span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>与早期配置相比，新的 DSL 使用 <code>export { swift {} }</code>，并将包折叠规则配置为 <code>rootPackage</code>。公共 source set 中通过 <code>api(project(...))</code> 声明的依赖会自动参与 Swift export，不再需要为每个依赖单独重复声明导出。</p>
+<pre class="morii-diagram-source">flowchart LR
+    A[&quot;commonMain Kotlin API&quot;] --&gt; B[&quot;Kotlin&#x2F;Native Compiler&quot;]
+    B --&gt; C[&quot;Swift Export Beta&quot;]
+    C --&gt; D[&quot;生成 Swift API&quot;]
+    D --&gt; E[&quot;SwiftUI App&quot;]
+    B --&gt; F[&quot;传统 Objective-C Framework&quot;]
+    F --&gt; G[&quot;Swift 调用桥接 API&quot;]</pre>
+
+<p><strong>图 3：Swift export 与传统 Framework 集成路径对比。</strong> Swift export 的目标是改善 Swift 侧 API 体验，但它不会自动消除跨语言边界、依赖管理和版本兼容问题。</p>
+<h3 id="3-1-Beta-不等于可以直接替换现有-iOS-集成"><a href="#3-1-Beta-不等于可以直接替换现有-iOS-集成" class="headerlink" title="3.1 Beta 不等于可以直接替换现有 iOS 集成"></a>3.1 Beta 不等于可以直接替换现有 iOS 集成</h3><p>官方迁移指南列出了一些明确要求和限制：</p>
+<ul>
+<li>Kotlin 2.5.0 或更高版本；</li>
+<li>Gradle 8.14 或更高版本；</li>
+<li>若包含 Android Target，AGP 8.8.2 或更高版本；</li>
+<li>iOS Deployment Target 至少为 iOS 18.0；</li>
+<li>Xcode 16 或更高版本，并需要关闭 Xcode 的脚本沙盒设置；</li>
+<li>CocoaPods 集成不受支持，需要采用 Swift Package 或 Direct Integration。</li>
+</ul>
+<p>这意味着，如果你的 App 仍需要支持 iOS 17 或更早版本，或者工程深度依赖 CocoaPods，<strong>不要为了追 Beta 而贸然迁移</strong>。可以先用独立 sample 验证导出 API，等部署目标与依赖集成条件满足后再评估。</p>
+<p>还有一个容易低估的成本：迁移指南指出，Swift export 生成的 API 与旧 Objective-C Framework 暴露给 Swift 的 API 差异较大，Swift 调用侧通常需要改写，而不是简单替换 import 名称。</p>
+<h2 id="4-KMP-发布格式变化：-kar-解决的是“发布规模”，不是运行性能"><a href="#4-KMP-发布格式变化：-kar-解决的是“发布规模”，不是运行性能" class="headerlink" title="4. KMP 发布格式变化：.kar 解决的是“发布规模”，不是运行性能"></a>4. KMP 发布格式变化：.kar 解决的是“发布规模”，不是运行性能</h2><p>Kotlin 2.5.0 引入新的 KMP 发布格式：将 JVM 和 Android 之外的平台产物打包为单个 <strong>.kar</strong> 文件。.kar 本质上是额外使用 XZ 压缩的 ZIP Archive。</p>
+<p>官方给出的案例是 <code>cryptography-kotlin</code>：</p>
+<table>
+<thead>
+<tr>
+<th>指标</th>
+<th align="right">旧格式</th>
+<th align="right">新格式</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>整个多模块项目文件数</td>
+<td align="right">7,539</td>
+<td align="right">1,036</td>
+</tr>
+<tr>
+<td>发布体积</td>
+<td align="right">91 MB</td>
+<td align="right">23 MB</td>
+</tr>
+</tbody></table>
+<p>这主要针对 Maven Central 新增的发布大小限制。它减少的是<strong>发布产物数量和体积</strong>，不是让应用运行时更快，也不是让最终 APK&#x2F;IPA 自动变小。</p>
+<p>启用方式：</p>
+<figure class="highlight kotlin"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">kotlin &#123;</span><br><span class="line">    publishing &#123;</span><br><span class="line">        publicationFormat.<span class="keyword">set</span>(KotlinPublicationFormat.KOTLIN_ARCHIVE)</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>也可以通过 Gradle 属性对项目模块统一启用：</p>
+<figure class="highlight properties"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="attr">kotlin.publicationFormat</span>=<span class="string">KOTLIN_ARCHIVE</span></span><br></pre></td></tr></table></figure>
+
+<p>需要特别强调成熟度：</p>
+<ul>
+<li>发布端的 KOTLIN_ARCHIVE 格式目前仍是 <strong>Experimental</strong>；</li>
+<li>消费端已经支持读取这种产物；</li>
+<li>变化主要影响 KMP 库作者，不影响只消费依赖的普通应用开发者。</li>
+</ul>
+<p>如果你维护的是 SDK 或跨平台基础库，可以在独立发布分支试用，并验证 Maven Central 发布、Gradle Metadata、镜像仓库和企业私服的兼容性。应用开发团队暂时没有必要为了它修改依赖管理策略。</p>
+<h2 id="5-测试和-CI：把“能编译”升级为“目标环境可运行”"><a href="#5-测试和-CI：把“能编译”升级为“目标环境可运行”" class="headerlink" title="5. 测试和 CI：把“能编译”升级为“目标环境可运行”"></a>5. 测试和 CI：把“能编译”升级为“目标环境可运行”</h2><p>Kotlin&#x2F;Wasm 的浏览器测试 DSL 在 2.5.0 中扩展到了 <code>wasmJs</code>。该 DSL 使用 Playwright 驱动 Chromium、Firefox 和 WebKit，不需要开发者手动安装浏览器；但官方文档仍将它标记为 Experimental &#x2F; active development。</p>
+<p>一个示意配置如下：</p>
+<figure class="highlight kotlin"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> org.jetbrains.kotlin.gradle.ExperimentalJsTestDsl</span><br><span class="line"><span class="keyword">import</span> kotlin.time.Duration.Companion.seconds</span><br><span class="line"></span><br><span class="line">kotlin &#123;</span><br><span class="line">    wasmJs &#123;</span><br><span class="line">        browser &#123;</span><br><span class="line">            <span class="meta">@OptIn(ExperimentalJsTestDsl::class)</span></span><br><span class="line">            test &#123;</span><br><span class="line">                timeout = <span class="number">30.</span>seconds</span><br><span class="line">                headless = providers.environmentVariable(<span class="string">&quot;CI&quot;</span>)</span><br><span class="line">                    .map &#123; it.toBoolean() &#125;</span><br><span class="line">                    .orElse(<span class="literal">false</span>)</span><br><span class="line"></span><br><span class="line">                chromium()</span><br><span class="line">                firefox()</span><br><span class="line">                webkit()</span><br><span class="line">            &#125;</span><br><span class="line">        &#125;</span><br><span class="line">    &#125;</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>建议 CI 至少拆成四层：</p>
+<ol>
+<li><strong>Compile</strong>：确认 Kotlin&#x2F;Wasm 编译和依赖解析正常。</li>
+<li><strong>Unit tests</strong>：验证纯 Kotlin 领域逻辑，不依赖 DOM。</li>
+<li><strong>Browser tests</strong>：在 Chromium、Firefox、WebKit 中验证页面加载、JS interop 和关键交互。</li>
+<li><strong>Deployment smoke test</strong>：将实际发布目录部署到预览环境，检查 import map、静态资源 MIME、缓存策略和 Wasm 文件加载。</li>
+</ol>
+<pre class="morii-diagram-source">flowchart TD
+    A[&quot;Commit &#x2F; Pull Request&quot;] --&gt; B[&quot;Gradle Compile&quot;]
+    B --&gt; C[&quot;Kotlin Unit Tests&quot;]
+    C --&gt; D[&quot;Browser Tests&quot;]
+    D --&gt; E[&quot;Build Distribution&quot;]
+    E --&gt; F[&quot;Preview Deployment&quot;]
+    F --&gt; G[&quot;Smoke Test: Wasm + JS + Assets&quot;]
+    G --&gt; H[&quot;Release&quot;]
+    B --&gt; X[&quot;Fail&quot;]
+    C --&gt; X
+    D --&gt; X
+    G --&gt; X</pre>
+
+<p><strong>图 4：建议的 Kotlin&#x2F;Wasm CI 质量门禁。</strong> 浏览器测试 DSL 仍在演进，因此可以先将它放在独立 CI Job 中，避免测试框架升级影响整个 Android&#x2F;iOS 发布流水线。</p>
+<h2 id="6-升级前必须检查的版本兼容矩阵"><a href="#6-升级前必须检查的版本兼容矩阵" class="headerlink" title="6. 升级前必须检查的版本兼容矩阵"></a>6. 升级前必须检查的版本兼容矩阵</h2><p>Kotlin 2.5.0 的发布说明不能替代工具链兼容检查。当前官方 KMP 兼容性指南给出的组合如下：</p>
+<table>
+<thead>
+<tr>
+<th>组件</th>
+<th>Kotlin 2.5.0 对应范围 &#x2F; 版本</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Gradle</td>
+<td>8.14 – 9.8.1</td>
+</tr>
+<tr>
+<td>Android Gradle Plugin</td>
+<td>8.8.2 – 9.4.1</td>
+</tr>
+<tr>
+<td>Xcode</td>
+<td>27.0</td>
+</tr>
+</tbody></table>
+<p>这张表尤其值得 Android 开发者注意：<strong>不能只升级 Kotlin Gradle Plugin，而让旧 AGP、Gradle Wrapper 和 Xcode 组合原地不动。</strong></p>
+<p>建议在升级分支按以下顺序推进：</p>
+<ol>
+<li>先升级 Gradle Wrapper 和 AGP 到兼容范围，确保 Android 工程可以独立构建。</li>
+<li>再升级 Kotlin Gradle Plugin，处理编译器诊断和插件兼容问题。</li>
+<li>对 iOS 目标执行一次完整的 Kotlin&#x2F;Native 编译、Framework 或 Swift export 集成验证。</li>
+<li>最后增加 Wasm Target，不要把 Android、iOS、Web 三条迁移路径一次性合并到同一个大改动里。</li>
+</ol>
+<h2 id="7-给-Android-SwiftUI-团队的实际建议"><a href="#7-给-Android-SwiftUI-团队的实际建议" class="headerlink" title="7. 给 Android + SwiftUI 团队的实际建议"></a>7. 给 Android + SwiftUI 团队的实际建议</h2><p>如果现有架构是 <strong>KMP 共享业务逻辑，Android 使用 Jetpack Compose，iOS 使用 SwiftUI</strong>，Kotlin 2.5.0 并不意味着应该把 UI 全部改成 Compose Multiplatform 或 Wasm。</p>
+<p>更务实的路线是：</p>
+<ul>
+<li><strong>Android：</strong> 保持 Compose UI，优先评估 Kotlin 2.5.0 的编译器和工具链收益。</li>
+<li><strong>iOS：</strong> 继续 SwiftUI。先在 sample 模块验证 Swift export Beta，特别检查 iOS Deployment Target、CocoaPods 依赖和 Swift API 映射。</li>
+<li><strong>Web：</strong> 只有当确实需要复用 Kotlin 领域逻辑或 Compose UI 时，才增加 <code>wasmJs</code>。不要为了“多一个平台”而引入 Wasm。</li>
+<li><strong>公共模块：</strong> 将网络、序列化、领域模型和纯业务规则留在 <code>commonMain</code>；浏览器 DOM、Swift 特定 API、Android Context 等放在平台适配层。</li>
+<li><strong>SDK 作者：</strong> 关注 KMP 新发布格式，但在 Experimental 阶段通过独立模块和消费端矩阵验证后再推广。</li>
+</ul>
+<p>换句话说，Kotlin 2.5.0 带来的不是“所有端都统一成一种 UI”，而是让 Kotlin 的共享边界可以向 WebAssembly 扩展，同时让 iOS 原生 API 暴露方式有新的选择。</p>
+<h2 id="8-总结：按成熟度采用，而不是按版本号采用"><a href="#8-总结：按成熟度采用，而不是按版本号采用" class="headerlink" title="8. 总结：按成熟度采用，而不是按版本号采用"></a>8. 总结：按成熟度采用，而不是按版本号采用</h2><table>
+<thead>
+<tr>
+<th>能力</th>
+<th>Kotlin 2.5.0 状态</th>
+<th>推荐动作</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Kotlin&#x2F;Wasm 核心目标</td>
+<td><strong>Stable</strong></td>
+<td>新 Web 项目可正式评估</td>
+</tr>
+<tr>
+<td>Kotlin&#x2F;Wasm JS interop</td>
+<td>仍在演进</td>
+<td>放入 adapter，减少公共 API 依赖</td>
+</tr>
+<tr>
+<td>Webpack-free Browser Mode</td>
+<td>需 Experimental DSL opt-in</td>
+<td>小范围验证构建与部署</td>
+</tr>
+<tr>
+<td>Wasm Browser Test DSL</td>
+<td>Experimental</td>
+<td>独立 CI Job 试用</td>
+</tr>
+<tr>
+<td>Swift export</td>
+<td><strong>Beta</strong></td>
+<td>sample 验证，谨慎迁移</td>
+</tr>
+<tr>
+<td>KMP .kar 发布格式</td>
+<td><strong>Experimental</strong></td>
+<td>SDK 作者试点，应用方无需跟进</td>
+</tr>
+</tbody></table>
+<p>最重要的判断是：<strong>Stable 代表 API 可以按稳定规则演进，不代表生态的每一条边界都已经稳定。</strong> 对生产工程而言，版本升级的关键不在于“第一时间打开所有新开关”，而是把成熟能力用于合适场景，把 Beta 和 Experimental 能力隔离、测试并准备回退路径。</p>
+<hr>
+<h2 id="参考资料"><a href="#参考资料" class="headerlink" title="参考资料"></a>参考资料</h2><ol>
+<li><a target="_blank" rel="noopener" href="https://kotlinlang.org/docs/whatsnew25.html">What’s new in Kotlin 2.5.0（官方完整发布说明）</a></li>
+<li><a target="_blank" rel="noopener" href="https://kotlinlang.org/docs/wasm-overview.html">Kotlin&#x2F;Wasm overview（目标平台、框架与运行方式）</a></li>
+<li><a target="_blank" rel="noopener" href="https://kotlinlang.org/docs/wasm-faq.html">Kotlin&#x2F;Wasm FAQ（浏览器版本与 WasmGC 要求）</a></li>
+<li><a target="_blank" rel="noopener" href="https://kotlinlang.org/docs/wasm-js-interop.html">Kotlin&#x2F;Wasm 与 JavaScript 互操作</a></li>
+<li><a target="_blank" rel="noopener" href="https://kotlinlang.org/docs/native-swift-export-setup.html">Swift export setup（配置与当前限制）</a></li>
+<li><a target="_blank" rel="noopener" href="https://kotlinlang.org/docs/native-swift-export-migration-guide.html">从 Objective-C interop 迁移到 Swift export</a></li>
+<li><a target="_blank" rel="noopener" href="https://kotlinlang.org/docs/multiplatform-compatibility-guide.html">Kotlin Multiplatform compatibility guide（Gradle &#x2F; AGP &#x2F; Xcode 兼容矩阵）</a></li>
+<li><a target="_blank" rel="noopener" href="https://kotlinlang.org/docs/releases.html">Kotlin releases（版本发布历史）</a></li>
+</ol>
+<blockquote>
+<p><strong>资料核对日期：2026-12-07。</strong> Kotlin 2.5.0 正式发布于 2026-12-02；本文中的 Stable &#x2F; Beta &#x2F; Experimental 状态均以官方 2.5.0 发布说明为准。</p>
+</blockquote>
+
+<div class="hexo-reader" lang="zh" data-position="top-right" data-audio="/audio/b3f30fed01f3dae448d2bd1870dcf955b0cde6bf.mp3" data-title="Kotlin 2.5.0 深度解析：Kotlin/Wasm 稳定之后，跨平台工程该怎么选" data-label-play="朗读本文" data-label-pause="暂停朗读" data-label-ready="准备播放" data-label-playing="正在朗读" data-label-paused="已暂停" data-label-ended="播放完成" data-label-failed="播放失败" data-label-load-failed="音频加载失败">
+  <button type="button" class="hexo-reader__launcher" aria-label="文章朗读播放器" aria-expanded="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="12" width="4" height="8" rx="2"/><rect x="17" y="12" width="4" height="8" rx="2"/></svg><span class="hexo-reader__activity" aria-hidden="true"></span></button>
+  <div class="hexo-reader__panel" role="group" aria-label="文章朗读播放器">
+    <div class="hexo-reader__body">
+      <div class="hexo-reader__header">
+        <span class="hexo-reader__heading">
+          <span class="hexo-reader__status" aria-live="polite">准备播放</span>
+          <span class="hexo-reader__title" title="Kotlin 2.5.0 深度解析：Kotlin/Wasm 稳定之后，跨平台工程该怎么选">Kotlin 2.5.0 深度解析：Kotlin/Wasm 稳定之后，跨平台工程该怎么选</span>
+        </span>
+        <button type="button" class="hexo-reader__collapse" aria-label="收起播放器" title="收起播放器"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="m5 8 5 5 5-5"/></svg></button>
+      </div>
+      <div class="hexo-reader__progress">
+        <input type="range" class="hexo-reader__seek" min="0" max="1000" value="0" step="1" aria-label="播放进度" />
+        <span class="hexo-reader__time" aria-live="off"><span class="hexo-reader__elapsed">0:00</span><span class="hexo-reader__duration">0:00</span></span>
+      </div>
+      <div class="hexo-reader__controls">
+        <div class="hexo-reader__transport">
+          <button type="button" class="hexo-reader__skip" data-skip="-10" aria-label="快退 10 秒" title="快退 10 秒"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g><path d="M5 7a8 8 0 1 1-1 9M5 3v4h4"/></g><text x="12" y="15" fill="currentColor" stroke="none" text-anchor="middle" font-size="8" font-weight="600" font-family="sans-serif">10</text></svg></button>
+          <button type="button" class="hexo-reader__play" aria-label="朗读本文" aria-keyshortcuts="Space Enter">
+            <svg class="hexo-reader__icon-play" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M8 5.8a.8.8 0 0 1 1.2-.7l9.5 6.2a.8.8 0 0 1 0 1.4l-9.5 6.2a.8.8 0 0 1-1.2-.7Z"/></svg>
+            <svg class="hexo-reader__icon-pause" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="7" y="5" width="3.5" height="14" rx="1" fill="currentColor"/><rect x="13.5" y="5" width="3.5" height="14" rx="1" fill="currentColor"/></svg>
+          </button>
+          <button type="button" class="hexo-reader__skip" data-skip="10" aria-label="快进 10 秒" title="快进 10 秒"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g transform="translate(24 0) scale(-1 1)"><path d="M5 7a8 8 0 1 1-1 9M5 3v4h4"/></g><text x="12" y="15" fill="currentColor" stroke="none" text-anchor="middle" font-size="8" font-weight="600" font-family="sans-serif">10</text></svg></button>
+        </div>
+        <div class="hexo-reader__speed-picker">
+          <button type="button" class="hexo-reader__speed-toggle" aria-label="播放速度" aria-expanded="false"><span class="hexo-reader__rate-value">1×</span><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="m5 6 3 3 3-3"/></svg></button>
+          <div class="hexo-reader__rates" role="group" aria-label="播放速度" hidden>
+            <span class="hexo-reader__speed-label">播放速度</span>
+            <div class="hexo-reader__rate-options"><button type="button" class="hexo-reader__rate" data-rate="0.75" aria-pressed="false">0.75×</button><button type="button" class="hexo-reader__rate" data-rate="1" aria-pressed="true">1×</button><button type="button" class="hexo-reader__rate" data-rate="1.25" aria-pressed="false">1.25×</button><button type="button" class="hexo-reader__rate" data-rate="1.5" aria-pressed="false">1.5×</button><button type="button" class="hexo-reader__rate" data-rate="2" aria-pressed="false">2×</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <audio class="hexo-reader__audio" preload="metadata" src="/audio/b3f30fed01f3dae448d2bd1870dcf955b0cde6bf.mp3"></audio>
+  </div>
+</div></div><div class="article-tags"><a href="/tags/Kotlin/"># Kotlin</a><a href="/tags/Kotlin-2-5-0/"># Kotlin 2.5.0</a><a href="/tags/Kotlin-Multiplatform/"># Kotlin Multiplatform</a><a href="/tags/Kotlin-Wasm/"># Kotlin/Wasm</a><a href="/tags/WebAssembly/"># WebAssembly</a><a href="/tags/Swift-Export/"># Swift Export</a></div><div class="article-end"><span>✦</span><p>感谢读到这里</p></div><div class="article-tools"><button class="button service-button" type="button" data-share-article aria-haspopup="dialog" aria-controls="article-share-dialog" hidden>分享文章 ↗</button><button class="button service-button" id="copy-article-link" type="button">复制文章链接 ↗</button><button class="button service-button" type="button" data-preview-print hidden>打印 / 导出 PDF</button></div><div class="print-source"><p>心灵涂鸦 · 曦臣</p><p>原文：<a href="https://blog.liumingzhi.cn/2026/12/07/2026-12-07-kotlin-2-5-wasm-multiplatform/">https://blog.liumingzhi.cn/2026/12/07/2026-12-07-kotlin-2-5-wasm-multiplatform/</a></p></div><nav class="article-navigation" aria-label="相邻文章"><a class="article-navigation__item" href="/2026/12/08/2026-12-08-android-profiling-manager-field-diagnostics/" rel="prev"><span>← 上一篇</span><strong>Android ProfilingManager 实战：把线上 ANR 与内存问题变成可分析的 Trace</strong></a><a class="article-navigation__item" href="/2026/11/24/android-agentic-apps-appfunctions-edge-cloud-a2ui/" rel="next"><span>下一篇 →</span><strong>Android 智能应用怎么落地：AppFunctions、端云推理与 A2UI</strong></a></nav><section class="related-section" aria-labelledby="related-heading"><div class="section-heading"><div><span class="section-kicker">KEEP EXPLORING</span><h2 id="related-heading">你可能还想读</h2></div></div><div class="related-grid"><a class="related-card" href="/2026/12/11/2026-12-11-mlkit-decisions-api-on-device-ai/"><span class="related-card__reason">共同标签 · Kotlin</span><h3>Android 端侧 AI 不必每次都生成：ML Kit Decisions API 的工程化实践</h3><p>ML Kit Decisions API Alpha 将端侧模型推理从自由文本生成扩展到带概率的布尔、选项和评分决策。本文拆解 API 机制、Ko...</p><span class="related-card__date"><time datetime="2026-12-11T00:00:00.000Z">2026.12.11</time> · 阅读文章 ↗</span></a><a class="related-card" href="/2025/09/28/Ktor%20%E5%AD%A6%E4%B9%A0%E4%B8%8E%E5%AE%9E%E8%B7%B5%E6%96%87%E6%A1%A3/"><span class="related-card__reason">共同标签 · Kotlin</span><h3>Ktor 学习与实践文档</h3><p>Kotlin Multiplatform (KMP) + Ktor 学习与实践文档 一、概述 Kotlin Multiplatform (KMP)...</p><span class="related-card__date"><time datetime="2025-09-28T18:36:20.623Z">2025.09.29</time> · 阅读文章 ↗</span></a><a class="related-card" href="/2024/06/17/Glide%20-%20%E4%B8%80%E4%B8%AA%E5%A5%BD%E7%94%A8%E7%9A%84%E5%9B%BE%E7%89%87%E5%8A%A0%E8%BD%BD%E5%BA%93/"><span class="related-card__reason">共同标签 · Kotlin</span><h3>Glide - 一个好用的图片加载库</h3><p>关于 Glide Glide是一个快速高效的Android图片加载库，注重于平滑的滚动。Glide提供了易用的API，高性能、可扩展的图片解码管道...</p><span class="related-card__date"><time datetime="2024-06-17T05:19:55.852Z">2024.06.17</time> · 阅读文章 ↗</span></a></div></section><section class="comments-card" aria-labelledby="comments-heading"><h2 id="comments-heading">留下你的想法</h2><div id="comment-service" data-provider="twikoo" data-load-mode="viewport" data-env="https://twikoo.liumingzhi.cn/" data-server="" data-script="/vendor/twikoo/2.0.17/twikoo.min.js" aria-busy="false"><p class="comment-status" role="status">与路过的朋友聊聊这篇内容。</p><button class="button service-button" id="comments-load" type="button">加载评论</button><div id="twikoo"></div></div></section></article><aside class="reading-aside"><section class="side-card profile-card"><div class="profile-card__cover"></div><img class="profile-card__avatar" src="https://pic3.zhimg.com/v2-b1951610711c8d80060d509d9b499c72_r.jpg?source=1940ef5c" alt="曦臣" loading="lazy"><h2>曦臣</h2><p>归途也还可爱</p><nav class="social-links" aria-label="关注作者"><div class="social-entry"><a class="social-link social-link--github" href="https://github.com/xichenx" target="_blank" rel="noopener noreferrer me" title="在 GitHub 关注我" aria-label="在 GitHub 关注我"><span class="social-link__badge" aria-hidden="true"><span class="social-brand-icon"></span></span><span>GitHub</span></a></div><div class="social-entry"><a class="social-link social-link--csdn" href="https://blog.csdn.net/qq_60642811" target="_blank" rel="noopener noreferrer me" title="在 CSDN 关注我" aria-label="在 CSDN 关注我"><span class="social-link__badge" aria-hidden="true"><img class="social-brand-image" src="/icons/social/csdn.ico" alt="" width="18" height="18"></span><span>CSDN</span></a></div></nav><div class="profile-card__links"><a href="/about/">认识我</a><a href="/link/">友情链接</a></div></section><div class="reading-aside-sticky"><div class="side-card toc-card"><div class="reading-toc-heading"><h2>本文目录</h2><span data-reading-percent aria-hidden="true">0%</span></div><nav aria-label="文章章节"><div class="toc-filter" data-toc-filter hidden><label><span class="sr-only">筛选章节</span><input type="search" data-toc-query placeholder="筛选章节" autocomplete="off"></label><p class="toc-filter__status" role="status" hidden>没有匹配的章节</p></div><div class="toc-content"><a href="#先说结论：稳定的是-Kotlin-Wasm-核心目标，不是整个-WebAssembly-生态">先说结论：稳定的是 Kotlin/Wasm 核心目标，不是整个 WebAssembly 生态</a><a href="#1-Kotlin-2-5-0-的跨平台版图">1. Kotlin 2.5.0 的跨平台版图</a><a class="toc-sub" href="#1-1-Wasm-稳定究竟稳定了什么？">1.1 Wasm 稳定究竟稳定了什么？</a><a class="toc-sub" href="#1-2-浏览器兼容性不是“支持-Wasm-就够了”">1.2 浏览器兼容性不是“支持 Wasm 就够了”</a><a href="#2-从代码到运行时：wasmJs-与-wasmWasi-如何选择">2. 从代码到运行时：wasmJs 与 wasmWasi 如何选择</a><a class="toc-sub" href="#2-1-两种-Target-的选型表">2.1 两种 Target 的选型表</a><a href="#3-KMP-的另一个重要变化：Swift-export-进入-Beta">3. KMP 的另一个重要变化：Swift export 进入 Beta</a><a class="toc-sub" href="#3-1-Beta-不等于可以直接替换现有-iOS-集成">3.1 Beta 不等于可以直接替换现有 iOS 集成</a><a href="#4-KMP-发布格式变化：-kar-解决的是“发布规模”，不是运行性能">4. KMP 发布格式变化：.kar 解决的是“发布规模”，不是运行性能</a><a href="#5-测试和-CI：把“能编译”升级为“目标环境可运行”">5. 测试和 CI：把“能编译”升级为“目标环境可运行”</a><a href="#6-升级前必须检查的版本兼容矩阵">6. 升级前必须检查的版本兼容矩阵</a><a href="#7-给-Android-SwiftUI-团队的实际建议">7. 给 Android + SwiftUI 团队的实际建议</a><a href="#8-总结：按成熟度采用，而不是按版本号采用">8. 总结：按成熟度采用，而不是按版本号采用</a><a href="#参考资料">参考资料</a></div><button class="button service-button" type="button" data-share-section aria-haspopup="dialog" aria-controls="article-share-dialog" hidden>分享当前章节</button></nav></div><section class="side-card weather-clock" data-weather-clock data-timezone="Asia/Shanghai" data-weather-url="https://api.open-meteo.com/v1/forecast?latitude=28.19&amp;longitude=112.98&amp;current=temperature_2m,relative_humidity_2m,weather_code,wind_direction_10m&amp;timeformat=unixtime&amp;timezone=Asia%2FShanghai" aria-label="时钟与天气 · 长沙市"><div class="weather-clock__top"><span data-clock-date>----.--.--</span><span class="weather-clock__weather"><span data-weather-icon aria-hidden="true">☁</span> <span data-weather-condition>天气</span> <span data-weather-temperature>—</span> °C</span><span class="weather-clock__humidity">💧<span data-weather-humidity>—</span>%</span></div><time class="weather-clock__time" data-clock-time aria-label="当前时间" aria-live="off"><span class="clock-digit" data-clock-digit="0" aria-hidden="true"><i class="clock-segment clock-segment--a"></i><i class="clock-segment clock-segment--b"></i><i class="clock-segment clock-segment--c"></i><i class="clock-segment clock-segment--d"></i><i class="clock-segment clock-segment--e"></i><i class="clock-segment clock-segment--f"></i><i class="clock-segment clock-segment--g"></i></span><span class="clock-digit" data-clock-digit="0" aria-hidden="true"><i class="clock-segment clock-segment--a"></i><i class="clock-segment clock-segment--b"></i><i class="clock-segment clock-segment--c"></i><i class="clock-segment clock-segment--d"></i><i class="clock-segment clock-segment--e"></i><i class="clock-segment clock-segment--f"></i><i class="clock-segment clock-segment--g"></i></span><span class="clock-colon" aria-hidden="true"></span><span class="clock-digit" data-clock-digit="0" aria-hidden="true"><i class="clock-segment clock-segment--a"></i><i class="clock-segment clock-segment--b"></i><i class="clock-segment clock-segment--c"></i><i class="clock-segment clock-segment--d"></i><i class="clock-segment clock-segment--e"></i><i class="clock-segment clock-segment--f"></i><i class="clock-segment clock-segment--g"></i></span><span class="clock-digit" data-clock-digit="0" aria-hidden="true"><i class="clock-segment clock-segment--a"></i><i class="clock-segment clock-segment--b"></i><i class="clock-segment clock-segment--c"></i><i class="clock-segment clock-segment--d"></i><i class="clock-segment clock-segment--e"></i><i class="clock-segment clock-segment--f"></i><i class="clock-segment clock-segment--g"></i></span><span class="clock-colon" aria-hidden="true"></span><span class="clock-digit" data-clock-digit="0" aria-hidden="true"><i class="clock-segment clock-segment--a"></i><i class="clock-segment clock-segment--b"></i><i class="clock-segment clock-segment--c"></i><i class="clock-segment clock-segment--d"></i><i class="clock-segment clock-segment--e"></i><i class="clock-segment clock-segment--f"></i><i class="clock-segment clock-segment--g"></i></span><span class="clock-digit" data-clock-digit="0" aria-hidden="true"><i class="clock-segment clock-segment--a"></i><i class="clock-segment clock-segment--b"></i><i class="clock-segment clock-segment--c"></i><i class="clock-segment clock-segment--d"></i><i class="clock-segment clock-segment--e"></i><i class="clock-segment clock-segment--f"></i><i class="clock-segment clock-segment--g"></i></span></time><div class="weather-clock__bottom"><span data-weather-wind>风向 —</span><strong>长沙市</strong><span data-clock-period>AM</span></div><div class="weather-clock__footer"><span data-weather-status role="status">正在获取天气…</span><button type="button" data-weather-refresh aria-label="刷新天气" title="刷新天气">↻</button></div><a class="weather-clock__credit" href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">天气数据：Open-Meteo</a><noscript><p>开启 JavaScript 后显示时钟与天气。</p></noscript></section></div></aside></div></main><footer class="site-footer"><div class="footer-top"><div><strong>心灵涂鸦</strong><p>记录技术，也记录生活。</p></div><a href="/archives/">继续探索 <span>→</span></a></div><div class="footer-bottom"><span>© 2026 曦臣</span><nav class="footer-explore" aria-label="更多探索"><a href="/music/">音乐馆</a><a href="/cinema/">电影院</a><a href="/fcircle/">朋友圈</a><a href="/comments/">留言板</a><a href="/game/">游戏厅</a><a href="/air-conditioner/">小空调</a><a href="/reading-list/">稍后阅读</a></nav><span>用 Hexo 与 Morii Theme 构建</span></div><div class="footer-meta"><p class="footer-runtime" data-site-start="2024-03-14T16:00:00.000Z"><span>本站居然运行了</span><span data-runtime-value>1001 天 8 小时 11 分 20 秒</span><span class="footer-runtime__heart" aria-hidden="true">♥</span></p><div class="footer-filing" aria-label="网站备案信息"><a class="footer-filing__item" href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer" aria-label="ICP 备案：湘ICP备-2024053403号"><span class="footer-filing__badge" aria-hidden="true">备</span><span>湘ICP备-2024053403号</span><span class="footer-filing__arrow" aria-hidden="true">↗</span></a></div></div></footer></div><dialog class="navigation-dialog" id="navigation-dialog" aria-labelledby="navigation-heading" data-music-script="/js/music.3f64a45f27f5.js" data-music-style="/css/music.bcdf82a5345c.css"><div class="navigation-dialog__header"><div><span class="section-kicker">EXPLORE MORII</span><h2 id="navigation-heading">去哪里逛逛</h2><p>技术笔记、生活片段，还有一点小乐趣。</p></div><button class="icon-button" id="navigation-close" type="button" aria-label="关闭快捷导航">×</button></div><section class="navigation-tools" aria-label="阅读中控台"><div class="navigation-tool-actions"><button type="button" data-control="theme-toggle" aria-pressed="false">深色模式</button><button type="button" data-control="reading-font-smaller">A−</button><output data-control-font>17 px</output><button type="button" data-control="reading-font-larger">A＋</button><button type="button" data-control="reading-focus-toggle" aria-pressed="false">专注阅读</button><button type="button" data-control-bookmark>收藏本文</button></div><div class="navigation-tool-music"><button type="button" data-control-music disabled>播放音乐</button><span data-control-track>未选择音乐</span></div></section><nav class="navigation-grid" aria-label="全站快捷导航"><a class="navigation-card" href="/"><span class="navigation-card__icon ui-icon ui-icon--home" aria-hidden="true"></span><div><strong>首页</strong><small>回到首页，发现新的内容</small></div></a><a class="navigation-card" href="/archives/"><span class="navigation-card__icon ui-icon ui-icon--archive" aria-hidden="true"></span><div><strong>文章</strong><small>按时间翻阅所有文章</small></div></a><a class="navigation-card" href="/categories/"><span class="navigation-card__icon ui-icon ui-icon--categories" aria-hidden="true"></span><div><strong>分类</strong><small>按主题寻找技术笔记</small></div></a><a class="navigation-card" href="/essay/"><span class="navigation-card__icon ui-icon ui-icon--essay" aria-hidden="true"></span><div><strong>即刻</strong><small>生活片段与随手记录</small></div></a><a class="navigation-card" href="/album/"><span class="navigation-card__icon ui-icon ui-icon--album" aria-hidden="true"></span><div><strong>相册</strong><small>收藏值得记住的瞬间</small></div></a><a class="navigation-card" href="/link/"><span class="navigation-card__icon ui-icon ui-icon--link" aria-hidden="true"></span><div><strong>友链</strong><small>去朋友们的博客坐坐</small></div></a><a class="navigation-card" href="/about/"><span class="navigation-card__icon ui-icon ui-icon--about" aria-hidden="true"></span><div><strong>关于</strong><small>认识这个小站和作者</small></div></a><a class="navigation-card" href="/tags/"><span class="navigation-card__icon ui-icon ui-icon--tags" aria-hidden="true"></span><div><strong>标签</strong><small>从关键词出发探索</small></div></a><a class="navigation-card" href="/music/"><span class="navigation-card__icon ui-icon ui-icon--music" aria-hidden="true"></span><div><strong>音乐馆</strong><small>给日常留一点旋律</small></div></a><a class="navigation-card" href="/cinema/"><span class="navigation-card__icon ui-icon ui-icon--cinema" aria-hidden="true"></span><div><strong>电影院</strong><small>挑一部电影、剧集或动漫</small></div></a><a class="navigation-card" href="/fcircle/"><span class="navigation-card__icon ui-icon ui-icon--friends" aria-hidden="true"></span><div><strong>朋友圈</strong><small>看看朋友们的新文章</small></div></a><a class="navigation-card" href="/comments/"><span class="navigation-card__icon ui-icon ui-icon--comments" aria-hidden="true"></span><div><strong>留言板</strong><small>留下你的想法与问候</small></div></a><a class="navigation-card" href="/game/"><span class="navigation-card__icon ui-icon ui-icon--game" aria-hidden="true"></span><div><strong>游戏厅</strong><small>玩一会儿，再继续探索</small></div></a><a class="navigation-card" href="/air-conditioner/"><span class="navigation-card__icon ui-icon ui-icon--snowflake" aria-hidden="true"></span><div><strong>小空调</strong><small>一个可以操作的网页小玩具</small></div></a><a class="navigation-card" href="/reading-list/"><span class="navigation-card__icon ui-icon ui-icon--bookmark" aria-hidden="true"></span><div><strong>稍后阅读</strong><small>接着读你收藏的文章</small></div></a></nav><div class="navigation-shortcuts"><button class="navigation-search" type="button" data-open-search>搜索文章 <kbd>⌘ / Ctrl + K</kbd></button><p><kbd>?</kbd> 打开快捷导航 · <kbd>Esc</kbd> 关闭弹窗</p></div></dialog><button class="reading-toc-trigger" type="button" data-reading-toc aria-haspopup="dialog" aria-controls="reading-toc-dialog" hidden>目录<span data-reading-percent aria-hidden="true">0%</span></button><dialog class="reading-toc-dialog" id="reading-toc-dialog" aria-labelledby="reading-toc-title"><div class="reading-toc-heading"><h2 id="reading-toc-title">本文目录</h2><button class="icon-button" id="reading-toc-close" type="button" aria-label="关闭文章目录">×</button></div><nav aria-label="文章章节"><div class="toc-filter" data-toc-filter hidden><label><span class="sr-only">筛选章节</span><input type="search" data-toc-query placeholder="筛选章节" autocomplete="off"></label><p class="toc-filter__status" role="status" hidden>没有匹配的章节</p></div><div class="toc-content"><a href="#先说结论：稳定的是-Kotlin-Wasm-核心目标，不是整个-WebAssembly-生态">先说结论：稳定的是 Kotlin/Wasm 核心目标，不是整个 WebAssembly 生态</a><a href="#1-Kotlin-2-5-0-的跨平台版图">1. Kotlin 2.5.0 的跨平台版图</a><a class="toc-sub" href="#1-1-Wasm-稳定究竟稳定了什么？">1.1 Wasm 稳定究竟稳定了什么？</a><a class="toc-sub" href="#1-2-浏览器兼容性不是“支持-Wasm-就够了”">1.2 浏览器兼容性不是“支持 Wasm 就够了”</a><a href="#2-从代码到运行时：wasmJs-与-wasmWasi-如何选择">2. 从代码到运行时：wasmJs 与 wasmWasi 如何选择</a><a class="toc-sub" href="#2-1-两种-Target-的选型表">2.1 两种 Target 的选型表</a><a href="#3-KMP-的另一个重要变化：Swift-export-进入-Beta">3. KMP 的另一个重要变化：Swift export 进入 Beta</a><a class="toc-sub" href="#3-1-Beta-不等于可以直接替换现有-iOS-集成">3.1 Beta 不等于可以直接替换现有 iOS 集成</a><a href="#4-KMP-发布格式变化：-kar-解决的是“发布规模”，不是运行性能">4. KMP 发布格式变化：.kar 解决的是“发布规模”，不是运行性能</a><a href="#5-测试和-CI：把“能编译”升级为“目标环境可运行”">5. 测试和 CI：把“能编译”升级为“目标环境可运行”</a><a href="#6-升级前必须检查的版本兼容矩阵">6. 升级前必须检查的版本兼容矩阵</a><a href="#7-给-Android-SwiftUI-团队的实际建议">7. 给 Android + SwiftUI 团队的实际建议</a><a href="#8-总结：按成熟度采用，而不是按版本号采用">8. 总结：按成熟度采用，而不是按版本号采用</a><a href="#参考资料">参考资料</a></div><button class="button service-button" type="button" data-share-section aria-haspopup="dialog" aria-controls="article-share-dialog" hidden>分享当前章节</button></nav></dialog><dialog class="article-share-dialog" id="article-share-dialog" aria-labelledby="article-share-heading"><div class="article-share-top"><h2 id="article-share-heading">分享这篇文章</h2><button class="icon-button" id="article-share-close" type="button" aria-label="关闭文章分享">×</button></div><p class="article-share-title" id="article-share-title"></p><label for="article-share-content">复制内容</label><textarea id="article-share-content" rows="3" readonly spellcheck="false"></textarea><div class="article-share-actions"><button class="button service-button" id="article-share-copy" type="button">复制链接</button><button class="button service-button" id="article-share-section" type="button" hidden>复制当前章节链接</button><button class="button service-button" id="article-share-markdown" type="button">复制 Markdown</button><button class="button service-button" id="article-share-native" type="button" hidden>系统分享 ↗</button></div><p class="article-share-status" id="article-share-status" role="status" aria-live="polite"></p></dialog><dialog class="search-dialog" id="search-dialog" aria-labelledby="search-heading" data-search-engine="/js/search-engine.3aa72a637c24.js" data-search-worker="/js/search-worker.00453e57d6dd.js" data-search-script="/js/search.dd51b426b395.js" data-search-index="/morii-search.7e788936c451.json" data-page-size="10" data-snippets-per-article="2"><div class="search-header"><div class="search-dialog__top"><div><span class="section-kicker">SEARCH MORII</span><h2 id="search-heading">发现字里行间</h2></div><button class="icon-button" id="search-close" type="button" aria-label="关闭搜索" title="关闭（Esc）">×</button></div><label class="sr-only" for="search-input">搜索关键词</label><div class="search-input-row"><span class="search-input-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.5 4.5"></path></svg></span><input id="search-input" type="search" placeholder="搜索标题、正文、分类或标签…" autocomplete="off" maxlength="200" aria-controls="search-results" aria-describedby="search-keyboard-help"><button id="search-clear" type="button" aria-label="清空搜索关键词" hidden>清空</button></div><div class="search-scope" role="group" aria-label="搜索范围"><button type="button" data-search-scope="all" aria-pressed="true">全部内容</button><button type="button" data-search-scope="title" aria-pressed="false">仅标题</button><button type="button" data-search-scope="topics" aria-pressed="false">分类与标签</button></div><label class="search-category" for="search-category"><span>按分类筛选</span><select id="search-category"><option value="">全部分类</option><option value="客户端开发">客户端开发</option><option value="Android">Android</option><option value="AI">AI</option><option value="ai">ai</option><option value="Kotlin">Kotlin</option><option value="性能优化">性能优化</option><option value="Flutter">Flutter</option><option value="Android">Android</option><option value="HarmonyOS">HarmonyOS</option><option value="KMP">KMP</option><option value="tauri">tauri</option><option value="技术原理">技术原理</option><option value="项目分享">项目分享</option><option value="编译原理">编译原理</option><option value="实习">实习</option></select></label><div class="search-suggestions" aria-label="快速查找"><span>快速查找</span><button type="button" data-search-term="Android"># Android</button><button type="button" data-search-term="Kotlin"># Kotlin</button><button type="button" data-search-term="Flutter"># Flutter</button><button type="button" data-search-term="HarmonyOS"># HarmonyOS</button><button type="button" data-search-term="面试"># 面试</button></div></div><div class="search-scroll"><div class="search-results-heading"><strong id="search-results-heading">最近文章</strong><p id="search-status" role="status" aria-live="polite">共 39 篇文章</p></div><div class="search-empty" hidden><span class="search-empty-icon" aria-hidden="true">⌕</span><strong>没有找到相关文章</strong><p>换个关键词，或切换到“全部内容”试试。</p></div><ul id="search-results" aria-labelledby="search-results-heading"><li data-categories="[&quot;AI&quot;,&quot;Android&quot;]" data-search="android 端侧 ai 不必每次都生成：ml kit decisions api 的工程化实践 ml kit decisions api alpha 将端侧模型推理从自由文本生成扩展到带概率的布尔、选项和评分决策。本文拆解 api 机制、kotlin 接入、阈值策略、降级路径与生产约束。" data-topics="AI Android Kotlin ML Kit Gemini Nano AICore On-device AI" data-protected="false"><a href="/2026/12/11/2026-12-11-mlkit-decisions-api-on-device-ai/"><span class="search-result-icon" aria-hidden="true">≡</span><div class="search-result-content"><strong class="search-result-title">Android 端侧 AI 不必每次都生成：ML Kit Decisions API 的工程化实践</strong><p class="search-result-summary">ML Kit Decisions API Alpha 将端侧模型推理从自由文本生成扩展到带概率的布尔、选项和评分决策。本文拆解 API 机制、Kotlin 接入、阈值策略、降级路径与生产约束。</p><small>2026.12.11</small></div><span class="search-result-arrow" aria-hidden="true">↗</span></a></li><li data-categories="[&quot;Android&quot;,&quot;性能优化&quot;]" data-search="android profilingmanager 实战：把线上 anr 与内存问题变成可分析的 trace 从 android 官方 profilingmanager 与 porter 线上案例出发，拆解触发式采集、heap dump、system trace、限流、脱敏上传和批量分析，构建可控的线上性能诊断闭环。" data-topics="Android 性能优化 ProfilingManager Perfetto ANR Memory WorkManager" data-protected="false"><a href="/2026/12/08/2026-12-08-android-profiling-manager-field-diagnostics/"><span class="search-result-icon" aria-hidden="true">≡</span><div class="search-result-content"><strong class="search-result-title">Android ProfilingManager 实战：把线上 ANR 与内存问题变成可分析的 Trace</strong><p class="search-result-summary">从 Android 官方 ProfilingManager 与 Porter 线上案例出发，拆解触发式采集、Heap Dump、System Trace、限流、脱敏上传和批量分析，构建可控的线上性能诊断闭环。</p><small>2026.12.08</small></div><span class="search-result-arrow" aria-hidden="true">↗</span></a></li><li data-categories="[&quot;客户端开发&quot;,&quot;Kotlin&quot;]" data-search="kotlin 2.5.0 深度解析：kotlin/wasm 稳定之后，跨平台工程该怎么选 kotlin 2.5.0 将 kotlin/wasm 推向 stable，同时带来 swift export beta、kmp 新发布格式与浏览器构建变化。本文从成熟度边界、架构、构建和迁移成本分析生产落地策略。" data-topics="客户端开发 Kotlin Kotlin 2.5.0 Kotlin Multiplatform Kotlin/Wasm WebAssembly Swift Export" data-protected="false"><a href="/2026/12/07/2026-12-07-kotlin-2-5-wasm-multiplatform/"><span class="search-result-icon" aria-hidden="true">≡</span><div class="search-result-content"><strong class="search-result-title">Kotlin 2.5.0 深度解析：Kotlin/Wasm 稳定之后，跨平台工程该怎么选</strong><p class="search-result-summary">Kotlin 2.5.0 将 Kotlin/Wasm 推向 Stable，同时带来 Swift export Beta、KMP 新发布格式与浏览器构建变化。本文从成熟度边界、架构、构建和迁移成本分析生产落地策略。</p><small>2026.12.07</small></div><span class="search-result-arrow" aria-hidden="true">↗</span></a></li><li data-categories="[&quot;Android&quot;]" data-search="android 智能应用怎么落地：appfunctions、端云推理与 a2ui 从一张发票的报销流程出发，拆解 android mcp、ml kit、firebase ai logic 和 a2ui 的分工，以及生产环境中的确认、重试和降级。" data-topics="Android AI AppFunctions Jetpack Compose" data-protected="false"><a href="/2026/11/24/android-agentic-apps-appfunctions-edge-cloud-a2ui/"><span class="search-result-icon" aria-hidden="true">≡</span><div class="search-result-content"><strong class="search-result-title">Android 智能应用怎么落地：AppFunctions、端云推理与 A2UI</strong><p class="search-result-summary">从一张发票的报销流程出发，拆解 Android MCP、ML Kit、Firebase AI Logic 和 A2UI 的分工，以及生产环境中的确认、重试和降级。</p><small>2026.11.24</small></div><span class="search-result-arrow" aria-hidden="true">↗</span></a></li><li data-categories="[&quot;技术原理&quot;]" data-search="geoai 底层原理与运行运行机制机制：空间数据建模、时空推理与 gis 管线 " data-topics="技术原理 GeoAI GIS 空间计算 深度学习" data-protected="false"><a href="/2026/11/18/geoai-%E5%BA%95%E5%B1%82%E5%8E%9F%E7%90%86%E4%B8%8E%E8%BF%90%E8%A1%8C%E6%9C%BA%E5%88%B6-%E7%A9%BA%E9%97%B4%E6%95%B0%E6%8D%AE%E5%BB%BA%E6%A8%A1-%E6%97%B6%E7%A9%BA%E6%8E%A8%E7%90%86%E4%B8%8E-gis-%E7%AE%A1%E7%BA%BF/"><span class="search-result-icon" aria-hidden="true">≡</span><div class="search-result-content"><strong class="search-result-title">GeoAI 底层原理与运行运行机制机制：空间数据建模、时空推理与 GIS 管线</strong><p class="search-result-summary">GeoAI 并非把通用人工智能模型直接套到地图上，而是将空间数据结构、地理约束、机器学习与 GIS 运算组合为一条可验证的处理链。它的核心难点不只在模型精度，还在于：数据是否处于一致的空间基准，模型是否理解尺度与邻域关系，以及预测结果能否转化为拓扑正确、可供下游使用的地理对象。 本文从数据特性...</p><small>2026.11.19</small></div><span class="search-result-arrow" aria-hidden="true">↗</span></a></li><li data-categories="[&quot;AI&quot;]" data-search="从内存墙到并行生成：2026 端侧大模型推理技术全景 从带宽瓶颈的第一性原理出发，逐层拆解量化、kv cache、投机解码、运行时编译与扩散语言模型，并给出端云混合路由的工程决策框架。" data-topics="AI Android 端侧AI LLM推理 量化 KV Cache 投机解码" data-protected="false"><a href="/2026/11/08/edge-llm-inference-2026/"><span class="search-result-icon" aria-hidden="true">≡</span><div class="search-result-content"><strong class="search-result-title">从内存墙到并行生成：2026 端侧大模型推理技术全景</strong><p class="search-result-summary">从带宽瓶颈的第一性原理出发，逐层拆解量化、KV Cache、投机解码、运行时编译与扩散语言模型，并给出端云混合路由的工程决策框架。</p><small>2026.11.08</small></div><span class="search-result-arrow" aria-hidden="true">↗</span></a></li><li data-categories="[&quot;项目分享&quot;]" data-search="hexostudio 1.0：给自己的 hexo 博客做一个管理后台 hexostudio 首个正式版本发布，支持网页与桌面端，让 hexo 博客的写作、配置和 git 管理更方便。" data-topics="项目分享 Hexo HexoStudio 开源项目" data-protected="false"><a href="/2026/10/27/hexostudio-1-0/"><span class="search-result-icon" aria-hidden="true">≡</span><div class="search-result-content"><strong class="search-result-title">HexoStudio 1.0：给自己的 Hexo 博客做一个管理后台</strong><p class="search-result-summary">HexoStudio 首个正式版本发布，支持网页与桌面端，让 Hexo 博客的写作、配置和 Git 管理更方便。</p><small>2026.10.27</small></div><span class="search-result-arrow" aria-hidden="true">↗</span></a></li><li data-categories="[]" data-search="端侧 ai 与客户端工程：从大模型接入到端云协同架构实践 " data-topics="" data-protected="false"><a href="/2026/10/27/%E7%AB%AF%E4%BE%A7-ai-%E4%B8%8E%E5%AE%A2%E6%88%B7%E7%AB%AF%E5%B7%A5%E7%A8%8B-%E4%BB%8E%E5%A4%A7%E6%A8%A1%E5%9E%8B%E6%8E%A5%E5%85%A5%E5%88%B0%E7%AB%AF%E4%BA%91%E5%8D%8F%E5%90%8C%E6%9E%B6%E6%9E%84%E5%AE%9E%E8%B7%B5/"><span class="search-result-icon" aria-hidden="true">≡</span><div class="search-result-content"><strong class="search-result-title">端侧 AI 与客户端工程：从大模型接入到端云协同架构实践</strong><p class="search-result-summary">端侧 AI 与客户端工程：从大模型接入到端云协同架构实践 一、引言：AI 正在重塑客户端交互 过去，客户端应用主要通过按钮、菜单和表单响应用户操作。如今，大语言模型（LLM）让自然语言逐渐成为新的交互入口：用户可以直接描述目标，由 AI 助手理解意图、生成内容，甚至协助完成一系列任务。 对客户...</p><small>2026.10.27</small></div><span class="search-result-arrow" aria-hidden="true">↗</span></a></li><li data-categories="[&quot;Android&quot;]" data-search="android 17 全面解读：开发者与用户都该知道的变化 " data-topics="Android" data-protected="false"><a href="/2026/06/18/Android%2017%20%E5%85%A8%E9%9D%A2%E8%A7%A3%E8%AF%BB%EF%BC%9A%E5%BC%80%E5%8F%91%E8%80%85%E4%B8%8E%E7%94%A8%E6%88%B7%E9%83%BD%E8%AF%A5%E7%9F%A5%E9%81%93%E7%9A%84%E5%8F%98%E5%8C%96/"><span class="search-result-icon" aria-hidden="true">≡</span><div class="search-result-content"><strong class="search-result-title">Android 17 全面解读：开发者与用户都该知道的变化</strong><p class="search-result-summary">Android 17 全面解读：开发者与用户都该知道的变化 版本信息：Android 17 / API Level 37稳定版发布日期：2026 年 6 月 16 日首批适配：Pixel 6 ~ Pixel 10 系列（含 Pixel 10 Pro Fold、Pixel Fold、Pixel ...</p><small>2026.06.18</small></div><span class="search-result-arrow" aria-hidden="true">↗</span></a></li><li data-categories="[&quot;ai&quot;]" data-search="ai 技术项目深度速递 · 2026-06-11 " data-topics="ai github" data-protected="false"><a href="/2026/06/10/AI%20%E6%8A%80%E6%9C%AF%E9%A1%B9%E7%9B%AE%E6%B7%B1%E5%BA%A6%E9%80%9F%E9%80%92%20%C2%B7%202026-06-11/"><span class="search-result-icon" aria-hidden="true">≡</span><div class="search-result-content"><strong class="search-result-title">AI 技术项目深度速递 · 2026-06-11</strong><p class="search-result-summary">AI 技术项目深度速递 · 2026-06-11 自动采集自 GitHub Search API 与 Trending,共 20 个项目,按 star 排序。每个项目包含:解决的问题 / 核心原理 / 技术亮点 / 适用场景 / 可学习点。 目录 alibaba/open-code-revie...</p><small>2026.06.11</small></div><span class="search-result-arrow" aria-hidden="true">↗</span></a></li><li data-categories="[&quot;tauri&quot;]" data-search="tauri 完整学习路线 " data-topics="tauri" data-protected="false"><a href="/2026/06/03/Tauri%20%E5%AE%8C%E6%95%B4%E5%AD%A6%E4%B9%A0%E8%B7%AF%E7%BA%BF/"><span class="search-result-icon" aria-hidden="true">≡</span><div class="search-result-content"><strong class="search-result-title">Tauri 完整学习路线</strong><p class="search-result-summary">Tauri 完整学习路线（从零到产出工具） 作者定制版 · 适用画像：有移动端开发经验 + 目标 Windows 自用工具 + 零 Rust 基础预计周期：8-12 周（每天 1-2 小时投入）最后更新：2026-05 📚 文档结构 本学习包含以下模块（建议按顺序阅读）： 序号 文件 内容 ...</p><small>2026.06.04</small></div><span class="search-result-arrow" aria-hidden="true">↗</span></a></li><li data-categories="[]" data-search="多模态端侧推理 sdk " data-topics="" data-protected="false"><a href="/2026/05/26/%E5%A4%9A%E6%A8%A1%E6%80%81%E7%AB%AF%E4%BE%A7%E6%8E%A8%E7%90%86%20SDK/"><span class="search-result-icon" aria-hidden="true">≡</span><div class="search-result-content"><strong class="search-result-title">多模态端侧推理 SDK</strong><p class="search-result-summary">多模态端侧推理 SDK — 开源项目技术方案 一、核心定位 一句话： 让移动端 APP 开发者用 3 行代码获得离线多模态 AI 能力（文本/视觉/语音）。 二、整体架构 三、核心模块详细设计 模块 1：Pipeline Orchestrator（管线编排器） 这是 SDK 的灵魂 — 把多个...</p><small>2026.05.27</small></div><span class="search-result-arrow" aria-hidden="true">↗</span></a></li><li data-categories="[&quot;KMP&quot;]" data-search="ktor 学习与实践文档 " data-topics="KMP Kotlin" data-protected="false"><a href="/2025/09/28/Ktor%20%E5%AD%A6%E4%B9%A0%E4%B8%8E%E5%AE%9E%E8%B7%B5%E6%96%87%E6%A1%A3/"><span class="search-result-icon" aria-hidden="true">≡</span><div class="search-result-content"><strong class="search-result-title">Ktor 学习与实践文档</strong><p class="search-result-summary">Kotlin Multiplatform (KMP) + Ktor 学习与实践文档 一、概述 Kotlin Multiplatform (KMP) 是 JetBrains 提供的跨平台开发方案，核心思想是逻辑层代码共享，UI 层保持原生。在 KMP 中，网络层通常使用 Ktor，这是一个由 J...</p><small>2025.09.29</small></div><span class="search-result-arrow" aria-hidden="true">↗</span></a></li><li data-categories="[&quot;Flutter&quot;]" data-search="flutter - autoroute " data-topics="Flutter Router" data-protected="false"><a href="/2025/09/21/Flutter%20-%20AutoRoute/"><span class="search-result-icon" aria-hidden="true">≡</span><div class="search-result-content"><strong class="search-result-title">Flutter - AutoRoute</strong><p class="search-result-summary">介绍 What is AutoRoute? 它是一个 Flutter 导航包，支持强类型参数传递、轻松的深度链接，并使用代码生成来简化路由设置。也就是说，它只需要极少量的代码即可生成应用内部导航所需的一切。 Why AutoRoute? 如果您的应用需要深层链接、受保护的路由，或者只是需要简洁...</p><small>2025.09.22</small></div><span class="search-result-arrow" aria-hidden="true">↗</span></a></li><li data-categories="[]" data-search="harmonyos-两种preferencesutil实现方式 " data-topics="" data-protected="false"><a href="/2025/01/20/HarmonyOS-%E4%B8%A4%E7%A7%8DPreferencesUtil%E5%AE%9E%E7%8E%B0%E6%96%B9%E5%BC%8F/"><span class="search-result-icon" aria-hidden="true">≡</span><div class="search-result-content"><strong class="search-result-title">HarmonyOS-两种PreferencesUtil实现方式</strong><p class="search-result-summary">代码笔记 · 打开全文查看完整示例。</p><small>2025.01.20</small></div><span class="search-result-arrow" aria-hidden="true">↗</span></a></li><li data-categories="[&quot;HarmonyOS&quot;]" data-search="harmonyos-@ohos/axios网络请求 " data-topics="HarmonyOS 网络" data-protected="false"><a href="/2024/12/01/HarmonyOS-@ohos/axios%E7%BD%91%E7%BB%9C%E8%AF%B7%E6%B1%82/"><span class="search-result-icon" aria-hidden="true">≡</span><div class="search-result-content"><strong class="search-result-title">HarmonyOS-@ohos/axios网络请求</strong><p class="search-result-summary">由于HarmonyOS官方提供的网络请求比较复杂，不太适用于项目管理，需要进行网络框架的封装。 主要使用较广的第三方网络请求框架有 @ohos/axios 和 @ohos/retrofit @ohos/axios 主要偏向前端，和前端的axios很相似，对于前端开发者能够很快上手 @ohos/...</p><small>2024.12.01</small></div><span class="search-result-arrow" aria-hidden="true">↗</span></a></li><li data-categories="[]" data-search="rxjava 面试题 " data-topics="" data-protected="false"><a href="/2024/09/09/RxJava%20%E9%9D%A2%E8%AF%95%E9%A2%98/"><span class="search-result-icon" aria-hidden="true">≡</span><div class="search-result-content"><strong class="search-result-title">RxJava 面试题</strong><p class="search-result-summary">1.RxJava基本概念和原理是什么？ 答案：RxJava 是一个用于响应式编程的库，通过 Observable（可观察对象）来发射数据流，并通过 Observer（观察者）来消费数据流。它使用操作符（Operators）来对数据流进行变换、过滤、合并等操作，允许我们以声明式的方式编写异步代码...</p><small>2024.09.10</small></div><span class="search-result-arrow" aria-hidden="true">↗</span></a></li><li data-categories="[]" data-search="高新兴实习第三周 " data-topics="" data-protected="false"><a href="/2024/08/11/%E9%AB%98%E6%96%B0%E5%85%B4%E5%AE%9E%E4%B9%A0%E7%AC%AC%E4%B8%89%E5%91%A8/"><span class="search-result-icon" aria-hidden="true">≡</span><div class="search-result-content"><strong class="search-result-title">高新兴实习第三周</strong><p class="search-result-summary">暂未提供摘要，点击查看文章。</p><small>2024.08.12</small></div><span class="search-result-arrow" aria-hidden="true">↗</span></a></li><li data-categories="[&quot;实习&quot;]" data-search="高新兴实习第二周 " data-topics="实习 高新兴" data-protected="false"><a href="/2024/08/11/%E9%AB%98%E6%96%B0%E5%85%B4%E5%AE%9E%E4%B9%A0%E7%AC%AC%E4%BA%8C%E5%91%A8/"><span class="search-result-icon" aria-hidden="true">≡</span><div class="search-result-content"><strong class="search-result-title">高新兴实习第二周</strong><p class="search-result-summary">实习第6天 2024-7-29 帮助部门进行测试包转发，查看学习大疆SDK开发者文档。 实习第7天 2024-7-30 基本大致了解完大疆开发者文档，熟悉大疆SDK接口的调用流程。学习EventBus框架，熟悉订阅者模式 实习第8天 2024-7-31 无人机的主要功能大致已经有所了解 实习第...</p><small>2024.08.12</small></div><span class="search-result-arrow" aria-hidden="true">↗</span></a></li><li data-categories="[]" data-search="android-eventbus " data-topics="" data-protected="false"><a href="/2024/07/29/Android-EventBus/"><span class="search-result-icon" aria-hidden="true">≡</span><div class="search-result-content"><strong class="search-result-title">Android-EventBus</strong><p class="search-result-summary">EventBus线程模式 EventBus支持订阅者和发布者在不同的线程中调用。可以使用线程模式来指定调用订阅者方法的线程。EventBus支持5种线程模式。 ThreadMode.POSRING ThreadMode.MAIN ThreadMode.MAIN_ORDERED ThreadMo...</p><small>2024.07.30</small></div><span class="search-result-arrow" aria-hidden="true">↗</span></a></li></ul><button class="button service-button" id="search-more" type="button" hidden>展示更多结果</button></div><div class="search-footer"><div class="search-service"><p id="search-service-status" role="status" aria-live="polite">多个关键词用空格分隔</p><button id="search-retry" type="button" hidden>重试</button></div><p id="search-keyboard-help"><span><kbd>↑</kbd> <kbd>↓</kbd> 选择</span><span><kbd>Enter</kbd> 打开</span><span><kbd>Esc</kbd> 关闭</span></p></div></dialog><dialog class="lightbox" id="image-dialog" aria-label="图片预览"><div class="lightbox-header"><strong>图片预览</strong><button class="icon-button" id="image-close" type="button" aria-label="关闭图片预览">×</button></div><figure><div class="lightbox-stage" id="image-stage" tabindex="0" role="group" aria-label="图片查看区域" aria-describedby="image-help"><img id="image-preview" alt="" draggable="false"><div class="lightbox-feedback" id="image-feedback" hidden><span class="lightbox-feedback-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="4" y="5" width="24" height="22" rx="5"></rect><circle cx="12" cy="12" r="2"></circle><path d="m5 23 7-7 5 5 4-4 6 6"></path></svg></span><strong id="image-state-title">正在加载图片</strong><p id="image-status" role="status" aria-live="polite"></p><button class="button service-button" id="image-retry" type="button" hidden>重新加载图片</button></div></div><figcaption id="image-caption"></figcaption></figure><div class="lightbox-zoom" role="group" aria-label="图片缩放"><button class="icon-button" id="image-zoom-out" type="button" aria-label="缩小图片" title="缩小（−）">−</button><output id="image-scale" aria-label="当前缩放倍数">1.0×</output><button class="icon-button" id="image-zoom-in" type="button" aria-label="放大图片" title="放大（+）">+</button><button class="button service-button" id="image-reset" type="button" title="重置缩放（0）">适应窗口</button></div><p class="lightbox-help" id="image-help">滚轮 / 双指缩放 · 放大后拖拽 · 左右滑动切图 · Esc 关闭</p><div class="lightbox-controls"><button class="icon-button" id="image-previous" type="button" aria-label="上一张图片">←</button><span id="image-counter" aria-live="polite"></span><button class="icon-button" id="image-next" type="button" aria-label="下一张图片">→</button><a class="text-link" id="image-original" target="_blank" rel="noopener noreferrer">打开原图 ↗</a></div></dialog><button class="icon-button back-to-top" id="back-to-top" type="button" aria-label="返回顶部" hidden>↑</button><div class="sr-only" id="theme-announcement" role="status" aria-live="polite"></div><div id="morii-audio-hub" data-music-config="{&quot;remote&quot;:{&quot;api&quot;:&quot;https://api.injahow.cn/meting/?server=:server&amp;type=:type&amp;id=:id&amp;r=:r&quot;,&quot;id&quot;:&quot;1451608172&quot;,&quot;server&quot;:&quot;tencent&quot;,&quot;type&quot;:&quot;playlist&quot;,&quot;qqAudio&quot;:true},&quot;volume&quot;:0.7,&quot;title&quot;:&quot;我的音乐收藏&quot;,&quot;description&quot;:&quot;给日常留一点旋律，边听边逛。&quot;,&quot;playlist&quot;:&quot;https://y.qq.com/n/ryqq/playlist/1451608172&quot;,&quot;playlistLabel&quot;:&quot;在 QQ 音乐收听&quot;,&quot;embed&quot;:&quot;&quot;,&quot;tracks&quot;:[]}" data-music-page="/music/"><audio id="music-player" preload="none" aria-label="音乐播放器"></audio><div class="music-float" hidden aria-label="悬浮音乐播放器"><div class="music-capsule"><span class="music-capsule-progress" aria-hidden="true"></span><button class="music-ball" type="button" data-music-action="toggle" aria-label="播放音乐"><img class="music-ball-cover" alt="" hidden><span class="music-ball-note" aria-hidden="true">♫</span><span class="music-ball-state" aria-hidden="true">▶</span></button><button class="music-float-track" type="button" aria-expanded="false" aria-controls="music-capsule-lyrics" title="点击歌名展开或收起歌词"><span data-music-title>未选择音乐</span></button><p id="music-capsule-lyrics" data-music-mini-lyric aria-hidden="true">让音乐陪你继续探索。</p><div class="music-float-actions"><button type="button" data-music-action="previous" aria-label="上一首">⏮</button><button type="button" data-music-action="next" aria-label="下一首">⏭</button><a href="/music/" aria-label="打开音乐馆" title="打开完整音乐馆">♫</a></div><button class="music-float-resume" type="button" data-music-action="toggle">播放音乐</button></div><p class="sr-only" data-music-status role="status"></p></div></div><script src="/js/i18n.86bd214d03a7.js?v=1.1.4" defer></script><script src="/js/theme.ecb09f796f3e.js?v=1.1.4" defer></script><script src="/js/effects.f9ab797e9759.js?v=1.1.4" defer data-spotlight="on" data-tilt="on" data-ripple="on"></script><script src="/js/motion.b34571f35018.js?v=1.1.4" defer></script><script src="/js/runtime.be7a3a5381b5.js?v=1.1.4" defer></script><script src="/js/navigation.195a5d5b9d41.js?v=1.1.4" defer></script><script src="/js/media.4212a8067bb4.js?v=1.1.4" defer></script><script src="/js/clock.47d18b87b986.js?v=1.1.4" defer></script><script src="/js/reading-list.a8b748c3c1b9.js?v=1.1.4" defer></script><script src="/js/reading.6d484a84a914.js?v=1.1.4" defer></script><script src="/js/reading-resume.2af548636b34.js?v=1.1.4" defer></script><script src="/js/share.003363460bb6.js?v=1.1.4" defer></script><script src="/js/print.55ce4a8a0969.js?v=1.1.4" defer></script><script src="/js/reading-preferences.0d6447f6d599.js?v=1.1.4" defer></script><script src="/js/article-enhancements.489c3f5e515f.js?v=1.1.4" defer data-mermaid="https://cdn.jsdelivr.net/npm/mermaid@11.12.0/dist/mermaid.esm.min.mjs" data-diagram-viewer="/js/diagram-viewer.16fe6fde3a72.js" data-diagram-viewer-css="/css/diagram-viewer.ee48af75f2f2.css"></script><script src="/js/services.e817d8a72f97.js?v=1.1.4" defer></script><!-- hexo injector body_end start --><script data-pjax src="/assets/hexo-reader/reader.js" data-hexo-reader-js></script><script data-pjax>if(window.hexoReaderBoot){window.hexoReaderBoot();}</script><!-- hexo injector body_end end --></body></html>

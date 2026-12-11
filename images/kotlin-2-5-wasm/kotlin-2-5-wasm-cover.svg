@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc">
+<title id="title">Kotlin 2.5.0 — Kotlin/Wasm Stable</title>
+<desc id="desc">Abstract technical illustration showing Kotlin source flowing through a compiler into WebAssembly modules and browser, native, and WASI environments.</desc>
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#081326"/><stop offset=".52" stop-color="#14234b"/><stop offset="1" stop-color="#25194a"/></linearGradient>
+<linearGradient id="violet" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#9c8cff"/><stop offset="1" stop-color="#596dff"/></linearGradient>
+<linearGradient id="cyan"><stop stop-color="#65e4e6"/><stop offset="1" stop-color="#8ca7ff"/></linearGradient>
+<radialGradient id="glow"><stop stop-color="#6577ff" stop-opacity=".36"/><stop offset="1" stop-color="#6577ff" stop-opacity="0"/></radialGradient>
+<filter id="blur"><feGaussianBlur stdDeviation="44"/></filter>
+<filter id="shadow"><feDropShadow dx="0" dy="18" stdDeviation="22" flood-color="#020817" flood-opacity=".5"/></filter>
+<pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M48 0H0V48" fill="none" stroke="#b7c6ff" stroke-opacity=".07"/></pattern>
+<marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#8ba8ff"/></marker>
+</defs>
+<rect width="1600" height="900" fill="url(#bg)"/><rect width="1600" height="900" fill="url(#grid)"/>
+<circle cx="1210" cy="430" r="430" fill="url(#glow)" filter="url(#blur)"/><circle cx="300" cy="730" r="270" fill="#4b4ed0" opacity=".18" filter="url(#blur)"/>
+<g transform="translate(150 210)">
+<text fill="#aab9ff" font-family="Inter,Arial,sans-serif" font-size="25" letter-spacing="7" font-weight="700">KOTLIN ECOSYSTEM · 2026</text>
+<text y="130" fill="#fff" font-family="Inter,Arial,sans-serif" font-size="86" font-weight="800">Kotlin 2.5.0</text>
+<text y="215" fill="#d8e2ff" font-family="Inter,Arial,sans-serif" font-size="56" font-weight="600">Wasm is Stable</text>
+<rect y="260" width="430" height="3" rx="2" fill="url(#cyan)"/>
+<text y="320" fill="#aab9d7" font-family="Inter,Arial,sans-serif" font-size="25">One language. More runtimes.</text></g>
+<g transform="translate(810 185)" filter="url(#shadow)">
+<rect width="570" height="500" rx="34" fill="#111d3a" fill-opacity=".84" stroke="#8298ff" stroke-opacity=".42" stroke-width="2"/>
+<rect x="28" y="28" width="514" height="444" rx="22" fill="#0c1730" stroke="#5269c9" stroke-opacity=".35"/>
+<g transform="translate(65 72)">
+<rect width="440" height="76" rx="16" fill="#1e2c58" stroke="#8094ff" stroke-opacity=".6"/>
+<path d="M28 23h22l-13 15 13 15H28" fill="none" stroke="#a9b9ff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="76" y="49" fill="#f1f4ff" font-family="Inter,Arial,sans-serif" font-size="27" font-weight="700">Kotlin source sets</text>
+<path d="M220 78V126" stroke="#8ba8ff" stroke-width="3" marker-end="url(#arrow)"/>
+<rect x="52" y="138" width="336" height="82" rx="18" fill="url(#violet)"/>
+<text x="220" y="174" text-anchor="middle" fill="#fff" font-family="Inter,Arial,sans-serif" font-size="26" font-weight="800">Kotlin compiler</text>
+<text x="220" y="202" text-anchor="middle" fill="#f1efff" font-family="Inter,Arial,sans-serif" font-size="17">2.5.0 · stable target</text>
+<path d="M220 220V264M78 264H362M78 264V292M220 264V292M362 264V292" fill="none" stroke="#8ba8ff" stroke-width="3"/>
+<g font-family="Inter,Arial,sans-serif" text-anchor="middle">
+<rect x="8" y="300" width="140" height="78" rx="14" fill="#173b55" stroke="#65d9e0"/><text x="78" y="333" fill="#c5fbff" font-size="21" font-weight="700">Browser</text><text x="78" y="359" fill="#9ccbd8" font-size="15">wasmJs</text>
+<rect x="150" y="300" width="140" height="78" rx="14" fill="#30265a" stroke="#aa94ff"/><text x="220" y="333" fill="#e4dcff" font-size="21" font-weight="700">WASI</text><text x="220" y="359" fill="#c0b4e7" font-size="15">wasmWasi</text>
+<rect x="292" y="300" width="140" height="78" rx="14" fill="#183c45" stroke="#66dfb8"/><text x="362" y="333" fill="#caffec" font-size="21" font-weight="700">Native</text><text x="362" y="359" fill="#9fd8c4" font-size="15">Kotlin/Native</text>
+</g></g></g>
+<g fill="#b7c7ff" opacity=".75"><circle cx="1450" cy="170" r="4"/><circle cx="1490" cy="220" r="3"/><circle cx="730" cy="140" r="3"/><circle cx="680" cy="760" r="4"/><circle cx="1420" cy="760" r="3"/></g>
+</svg>

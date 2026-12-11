@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="t d">
+<title id="t">Android ProfilingManager field diagnostics</title><desc id="d">Abstract mobile performance observability illustration: an Android device, circular trace buffer, memory graph and diagnostic pipeline.</desc>
+<defs>
+ <linearGradient id="bg" x2="1" y2="1"><stop stop-color="#081525"/><stop offset=".55" stop-color="#102d3c"/><stop offset="1" stop-color="#1d2144"/></linearGradient>
+ <linearGradient id="mint" x2="1" y2="1"><stop stop-color="#77f0cb"/><stop offset="1" stop-color="#45a8dd"/></linearGradient>
+ <linearGradient id="violet" x2="1" y2="0"><stop stop-color="#9b8cff"/><stop offset="1" stop-color="#5c79e8"/></linearGradient>
+ <radialGradient id="halo"><stop stop-color="#4ad8bf" stop-opacity=".27"/><stop offset="1" stop-color="#4ad8bf" stop-opacity="0"/></radialGradient>
+ <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M48 0H0V48" fill="none" stroke="#9ec5d7" stroke-opacity=".08"/></pattern>
+ <filter id="shadow"><feDropShadow dx="0" dy="18" stdDeviation="24" flood-color="#020916" flood-opacity=".55"/></filter>
+</defs>
+<rect width="1600" height="900" fill="url(#bg)"/><rect width="1600" height="900" fill="url(#grid)"/>
+<circle cx="1150" cy="460" r="490" fill="url(#halo)"/>
+<g transform="translate(135 210)">
+ <text fill="#8fe8d1" font-family="Inter,Arial,sans-serif" font-size="24" font-weight="700" letter-spacing="7">ANDROID PERFORMANCE ENGINEERING</text>
+ <text y="132" fill="#f4fbff" font-family="Inter,Arial,sans-serif" font-size="78" font-weight="800">ProfilingManager</text>
+ <text y="218" fill="#c6dbe7" font-family="Inter,Arial,sans-serif" font-size="49" font-weight="600">Field diagnostics</text>
+ <rect y="265" width="390" height="4" rx="2" fill="url(#mint)"/>
+ <text y="325" fill="#9db7c8" font-family="Inter,Arial,sans-serif" font-size="25">From production signals to actionable traces</text>
+</g>
+<g transform="translate(830 125)" filter="url(#shadow)">
+ <circle cx="330" cy="330" r="270" fill="#0b1b2c" stroke="#5e8ea0" stroke-opacity=".4" stroke-width="2"/>
+ <circle cx="330" cy="330" r="230" fill="none" stroke="#5edac1" stroke-opacity=".17" stroke-width="22" stroke-dasharray="8 14"/>
+ <circle cx="330" cy="330" r="182" fill="none" stroke="url(#violet)" stroke-width="12" stroke-dasharray="210 48 90 38 170 58" transform="rotate(-42 330 330)"/>
+ <g transform="translate(244 145)">
+  <rect width="172" height="340" rx="30" fill="#142c43" stroke="#8adbcf" stroke-width="3"/>
+  <rect x="12" y="28" width="148" height="280" rx="18" fill="#091827"/>
+  <rect x="27" y="54" width="118" height="12" rx="6" fill="#36556b"/>
+  <path d="M28 246L48 225 65 236 83 190 102 202 122 153 145 168" fill="none" stroke="url(#mint)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M28 265H145" stroke="#36556b" stroke-width="3"/>
+  <circle cx="86" cy="323" r="7" fill="#78dfce"/>
+ </g>
+ <g fill="none" stroke="#80e5d0" stroke-width="4" stroke-linecap="round">
+  <path d="M85 330H145L180 292"/><path d="M475 330H540L570 300"/><path d="M330 60V110"/>
+ </g>
+ <g fill="#a8c8d6" font-family="Inter,Arial,sans-serif" font-size="19" font-weight="700">
+  <text x="16" y="375">RING BUFFER</text><text x="470" y="375">TRACE</text><text x="278" y="38">HEAP</text>
+ </g>
+ <g transform="translate(475 180)">
+  <rect width="142" height="84" rx="14" fill="#182f4a" stroke="#8e8aff" stroke-opacity=".8"/>
+  <path d="M22 56L44 37 63 48 86 20 116 34" fill="none" stroke="#a99bff" stroke-width="4" stroke-linecap="round"/>
+ </g>
+ <g transform="translate(24 485)">
+  <rect width="190" height="72" rx="14" fill="#123a42" stroke="#5edac1" stroke-opacity=".7"/>
+  <text x="95" y="44" text-anchor="middle" fill="#baf8e9" font-family="Inter,Arial,sans-serif" font-size="22" font-weight="700">ANR / OOM</text>
+ </g>
+ <g transform="translate(425 485)">
+  <rect width="190" height="72" rx="14" fill="#2c2850" stroke="#a99bff" stroke-opacity=".8"/>
+  <text x="95" y="44" text-anchor="middle" fill="#ded8ff" font-family="Inter,Arial,sans-serif" font-size="22" font-weight="700">ANALYZE</text>
+ </g>
+</g>
+<g fill="#9fe7dc" opacity=".7"><circle cx="1450" cy="120" r="4"/><circle cx="1490" cy="190" r="3"/><circle cx="760" cy="760" r="4"/><circle cx="690" cy="120" r="3"/></g>
+</svg>
