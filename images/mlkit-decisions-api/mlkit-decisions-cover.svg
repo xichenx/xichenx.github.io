@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="t d">
+<title id="t">On-device structured decisions</title><desc id="d">An Android phone sends text and image evidence to a local AICore decision engine, which returns typed probabilities for routing or escalation.</desc>
+<defs>
+<linearGradient id="bg" x2="1" y2="1"><stop stop-color="#081629"/><stop offset=".55" stop-color="#102c45"/><stop offset="1" stop-color="#18234a"/></linearGradient>
+<linearGradient id="mint" x2="1" y2="1"><stop stop-color="#62f0c1"/><stop offset="1" stop-color="#34a9d9"/></linearGradient>
+<linearGradient id="violet" x2="1" y2="1"><stop stop-color="#b4a1ff"/><stop offset="1" stop-color="#6d72ef"/></linearGradient>
+<pattern id="g" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M48 0H0V48" fill="none" stroke="#a8c9e8" stroke-opacity=".07"/></pattern>
+<filter id="s"><feDropShadow dx="0" dy="22" stdDeviation="24" flood-color="#020916" flood-opacity=".55"/></filter>
+<marker id="a" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto"><path d="M0 0L12 6L0 12Z" fill="#7bdcc8"/></marker>
+</defs>
+<rect width="1600" height="900" fill="url(#bg)"/><rect width="1600" height="900" fill="url(#g)"/>
+<circle cx="1120" cy="420" r="420" fill="#4b6fe0" opacity=".12"/><circle cx="1120" cy="420" r="270" fill="#4bd8c0" opacity=".07"/>
+<g font-family="Inter,Arial,sans-serif">
+<text x="120" y="150" fill="#8caec9" font-size="24" font-weight="700" letter-spacing="7">ANDROID ON-DEVICE AI · 2026</text>
+<text x="120" y="260" fill="#fff" font-size="76" font-weight="800">Decide locally.</text>
+<text x="120" y="350" fill="#d4e8f5" font-size="62" font-weight="700">Generate only when needed.</text>
+<text x="120" y="415" fill="#9fb8ce" font-size="27">ML Kit Decisions API · Gemini Nano · AICore</text>
+<path d="M120 470H560" stroke="url(#mint)" stroke-width="4" stroke-linecap="round"/>
+<text x="120" y="535" fill="#9fb8ce" font-size="24">Typed outputs  /  Calibrated probabilities  /  Local inference</text>
+</g>
+<g filter="url(#s)">
+<rect x="760" y="135" width="300" height="600" rx="42" fill="#0a1425" stroke="#8eb4d0" stroke-opacity=".65" stroke-width="4"/>
+<rect x="780" y="165" width="260" height="535" rx="26" fill="#142b42"/>
+<rect x="850" y="178" width="120" height="12" rx="6" fill="#35536a"/>
+<g transform="translate(810 245)">
+<rect width="200" height="100" rx="18" fill="#1c3d54" stroke="#4eb8ac"/>
+<path d="M22 30h56M22 48h112M22 66h82" stroke="#9bc9d7" stroke-width="7" stroke-linecap="round"/>
+<circle cx="166" cy="49" r="19" fill="url(#mint)"/>
+<path d="M157 49l7 7 13-16" fill="none" stroke="#083042" stroke-width="5" stroke-linecap="round"/>
+<rect y="125" width="200" height="100" rx="18" fill="#1c3d54" stroke="#8d88ef"/>
+<rect x="22" y="148" width="55" height="55" rx="10" fill="#596f9a"/>
+<circle cx="60" cy="164" r="8" fill="#c3d9ec"/><path d="M28 193l18-19 13 13 10-9 8 15" fill="none" stroke="#c3d9ec" stroke-width="4"/>
+<path d="M100 155h76M100 174h60M100 193h70" stroke="#9bc9d7" stroke-width="6" stroke-linecap="round"/>
+<text x="100" y="280" fill="#a9c6dc" font-size="17" text-anchor="middle" letter-spacing="2">TEXT + IMAGE</text>
+</g>
+</g>
+<path d="M1080 435H1190" stroke="#7bdcc8" stroke-width="5" marker-end="url(#a)"/>
+<g transform="translate(1210 245)" filter="url(#s)">
+<rect width="290" height="350" rx="28" fill="#10253b" stroke="#4bbda9" stroke-width="2"/>
+<text x="145" y="55" fill="#c8e9f0" text-anchor="middle" font-size="22" font-weight="700">AICore · Nano</text>
+<rect x="35" y="90" width="220" height="64" rx="14" fill="url(#violet)"/>
+<text x="145" y="130" fill="#111b3b" font-size="23" text-anchor="middle" font-weight="800">Decision pass</text>
+<g font-size="19" font-weight="700">
+<rect x="35" y="180" width="62" height="55" rx="12" fill="#214c59"/><text x="66" y="215" fill="#a8f4df" text-anchor="middle">YES</text>
+<rect x="114" y="180" width="62" height="55" rx="12" fill="#403b68"/><text x="145" y="215" fill="#ded7ff" text-anchor="middle">0.91</text>
+<rect x="193" y="180" width="62" height="55" rx="12" fill="#214c59"/><text x="224" y="215" fill="#a8f4df" text-anchor="middle">0.09</text>
+</g>
+<text x="145" y="285" fill="#a9c6dc" text-anchor="middle" font-size="18">Typed result + scores</text>
+<text x="145" y="318" fill="#6fe1c3" text-anchor="middle" font-size="17">Route · Act · Escalate</text>
+</g>
+<g fill="#8fb9d4" opacity=".55"><circle cx="680" cy="180" r="5"/><circle cx="700" cy="700" r="4"/><circle cx="1480" cy="170" r="4"/><circle cx="1130" cy="760" r="5"/></g>
+</svg>

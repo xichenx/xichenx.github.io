@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="t d">
+<title id="t">Android Gradle Plugin 9 built-in Kotlin migration</title><desc id="d">A technical illustration of an Android Gradle build graph transitioning from separate Kotlin and Android plugins to a unified built-in Kotlin pipeline.</desc>
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#071525"/><stop offset=".55" stop-color="#102b43"/><stop offset="1" stop-color="#241b45"/></linearGradient>
+<linearGradient id="a" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#63e4c0"/><stop offset="1" stop-color="#4b9de8"/></linearGradient>
+<linearGradient id="b" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#a28cff"/><stop offset="1" stop-color="#5876ec"/></linearGradient>
+<pattern id="g" width="48" height="48" patternUnits="userSpaceOnUse"><path d="M48 0H0V48" fill="none" stroke="#b4d9ff" stroke-opacity=".07"/></pattern>
+<filter id="s"><feDropShadow dx="0" dy="20" stdDeviation="20" flood-color="#000" flood-opacity=".38"/></filter>
+<marker id="ar" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#7fe2d1"/></marker>
+</defs>
+<rect width="1600" height="900" fill="url(#bg)"/><rect width="1600" height="900" fill="url(#g)"/>
+<circle cx="1250" cy="430" r="380" fill="#5478ed" opacity=".12"/><circle cx="1350" cy="690" r="220" fill="#54dfbd" opacity=".09"/>
+<g font-family="Inter,Arial,sans-serif">
+<text x="130" y="210" fill="#8de5d2" font-size="24" font-weight="700" letter-spacing="7">ANDROID BUILD ENGINEERING</text>
+<text x="130" y="330" fill="#f3f7ff" font-size="86" font-weight="800">AGP 9</text>
+<text x="130" y="420" fill="#f3f7ff" font-size="58" font-weight="700">Built-in Kotlin</text>
+<text x="130" y="490" fill="#b8c9dd" font-size="27">Migration is a build-graph redesign,</text>
+<text x="130" y="530" fill="#b8c9dd" font-size="27">not just removing one plugin.</text>
+<g transform="translate(790 175)" filter="url(#s)">
+<rect width="650" height="550" rx="32" fill="#0b1b2c" stroke="#7da5ca" stroke-opacity=".45" stroke-width="2"/>
+<text x="42" y="55" fill="#a8bfd7" font-size="20" font-weight="700" letter-spacing="3">PLUGIN GRAPH</text>
+<g transform="translate(45 95)">
+<rect width="250" height="100" rx="18" fill="#182e46" stroke="#6d9bc2"/>
+<text x="125" y="43" text-anchor="middle" fill="#d9e8fa" font-size="23" font-weight="700">Android Plugin</text><text x="125" y="73" text-anchor="middle" fill="#9cb6d1" font-size="17">AGP</text>
+<rect x="310" width="250" height="100" rx="18" fill="#2a2451" stroke="#a58cff"/>
+<text x="435" y="43" text-anchor="middle" fill="#e7e0ff" font-size="23" font-weight="700">Kotlin Plugin</text><text x="435" y="73" text-anchor="middle" fill="#c2b6ee" font-size="17">KGP</text>
+<path d="M125 100V145H435V100" fill="none" stroke="#ffb86c" stroke-width="3" stroke-dasharray="8 8"/>
+<text x="280" y="174" text-anchor="middle" fill="#ffca92" font-size="17">legacy split ownership</text>
+<path d="M280 200V240" stroke="#7fe2d1" stroke-width="4" marker-end="url(#ar)"/>
+<rect y="260" width="560" height="130" rx="22" fill="url(#a)"/>
+<text x="280" y="314" text-anchor="middle" fill="#082438" font-size="30" font-weight="800">AGP built-in Kotlin</text>
+<text x="280" y="350" text-anchor="middle" fill="#123c4a" font-size="18">one Android build integration</text>
+<path d="M280 390V430M95 430H465M95 430V455M280 430V455M465 430V455" fill="none" stroke="#7fe2d1" stroke-width="3"/>
+<g font-size="18" font-weight="700" text-anchor="middle">
+<rect x="0" y="455" width="190" height="58" rx="13" fill="#183b4b" stroke="#63e4c0"/><text x="95" y="491" fill="#c5fff0">Compile</text>
+<rect x="185" y="455" width="190" height="58" rx="13" fill="#25264e" stroke="#9f8cff"/><text x="280" y="491" fill="#e2dcff">KSP / Kapt</text>
+<rect x="370" y="455" width="190" height="58" rx="13" fill="#183b4b" stroke="#63e4c0"/><text x="465" y="491" fill="#c5fff0">Variants</text>
+</g></g></g>
+<text x="130" y="790" fill="#7895b1" font-size="19" letter-spacing="3">GRADLE · KGP · KSP · MIGRATION STRATEGY</text>
+</g></svg>
